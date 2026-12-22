@@ -83,14 +83,14 @@ footer{color:var(--dusk);font-size:14px}
   </form>
 
   <nav class="links" aria-label="Secciones">
-   <a href="#ip">IP y dominios</a><a href="#url">Enlaces</a><a href="#mal">Malware</a><a href="#vul">Vulnerabilidades</a><a href="#ti">Threat Intelligence</a>
+   <a href="#ip">IP y dominios</a><a href="#url">Enlaces</a><a href="#mal">Malware</a><a href="#vul">Vulnerabilidades</a><a href="#ti">Threat Intelligence</a><a href="#pas">Contraseñas</a>
   </nav>
  </div>
 </header>
 
 <main id="cats"></main>
 
-<footer class="band sec"><div class="wrap">Threat Intel Hub TIH. Las 20 webs salen de una recopilación de La Cara Oculta del Hacking, revisadas y comentadas. Este panel no tiene relación con los servicios que enlaza. Cada búsqueda se abre en la web del servicio, que sí recibe lo que buscas. El panel no guarda ni envía nada por su cuenta y solo recuerda la última búsqueda en tu propio navegador.</div></footer>
+<footer class="band sec"><div class="wrap">Threat Intel Hub TIH. Las 20 webs salen de una recopilación de La Cara Oculta del Hacking, revisadas y comentadas. Las de contraseñas están añadidas aparte. Este panel no tiene relación con los servicios que enlaza. Cada búsqueda se abre en la web del servicio, que sí recibe lo que buscas. El panel no guarda ni envía nada por su cuenta y solo recuerda la última búsqueda en tu propio navegador.</div></footer>
 
 <script>
 {
@@ -119,7 +119,10 @@ const S=[
   ['AlienVault OTX','https://otx.alienvault.com','Plataforma colaborativa con pulsos de campañas, hashes, dominios e IPs.','Mejor con cuenta',0],
   ['ThreatFox','https://threatfox.abuse.ch','IOCs de malware verificados y al día, de abuse.ch.','Sin cuenta',1],
   ['Pulsedive','https://pulsedive.com','Contexto y riesgo de un indicador, con sus relaciones.','Búsquedas limitadas',0],
-  ['IBM X-Force Exchange','https://exchange.xforce.ibmcloud.com','Inteligencia de amenazas de IBM con informes de malware.','Pide cuenta',0]]}
+  ['IBM X-Force Exchange','https://exchange.xforce.ibmcloud.com','Inteligencia de amenazas de IBM con informes de malware.','Pide cuenta',0]]},
+ {id:'pas',t:'Contraseñas',d:'Si es fuerte y si ya se ha filtrado. Son dos preguntas distintas y hacen falta las dos. No escribas contraseñas en el buscador de arriba.',w:[
+  ['Password Strength Testing Tool','https://bitwarden.com/password-strength/','Calcula cuánto tardarían en romper una contraseña, con el motor zxcvbn. Es de Bitwarden y dice que no la envía a sus servidores. Aun así, prueba una parecida, no la tuya.','Sin cuenta',1],
+  ['Pwned Passwords','https://haveibeenpwned.com/Passwords','Te dice si una contraseña ya ha salido en filtraciones. Solo manda los 5 primeros caracteres de su huella SHA-1. Si sale, no la uses en ningún sitio.','Sin cuenta',1]]}
 ];
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('cats').innerHTML=S.map(c=>`<section class="band sec" id="${c.id}"><div class="wrap"><h2>${c.t}</h2><p>${c.d}</p><div class="grid">${c.w.map(([n,u,d,tg,ok])=>`<article class="card"><h3><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a></h3><p>${d}</p><div class="tags"><span class="tag ${ok?'ok':'no'}">${tg}</span><span class="tag">${new URL(u).hostname.replace(/^www\./,'')}</span></div></article>`).join('')}</div></div></section>`).join('');
