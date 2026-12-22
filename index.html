@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Threat Intel Hub TIH</title>
+<meta name="description" content="Pega una IP, un dominio, un enlace, un hash o un CVE y búscalo en los principales servicios de threat intelligence. Gratis y sin registro.">
+<meta property="og:title" content="Threat Intel Hub TIH">
+<meta property="og:description" content="Pega una IP, un dominio, un enlace, un hash o un CVE y búscalo en los principales servicios de threat intelligence.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1a0f1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0f1f'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23ff8fa3' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23ff8fa3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#a592bc;--rose:#ff8fa3;--panel:#251830;--line:#3a2a47}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:600;font-size:26px;line-height:1.15;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--soft);font-size:17px}
+a{color:var(--rose)}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);margin-top:20px}
+label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 260px;font:16px/1.3 ui-monospace,Menlo,Consolas,monospace;background:#120a16;color:#fff;border:1px solid var(--dusk);border-radius:12px;padding:12px 14px;min-height:48px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--rose);color:#2a0d16}
+button.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.kind{margin:16px 0 10px;color:var(--soft);overflow-wrap:anywhere}
+.kind b{color:var(--rose)}
+.go{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.go a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:10px 14px;border-radius:12px;background:#120a16;border:1px solid var(--line);text-decoration:none;color:#fff;overflow-wrap:anywhere}
+.go a span{font-size:13px;color:var(--dusk)}
+.go a:hover{border-color:var(--rose)}
+.warn{margin-top:18px;padding:14px 16px;border-radius:12px;background:#3a1626;color:#ffd9e0;font-size:15px}
+.sample{font-size:13px;color:var(--dusk);margin-top:10px}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+.links a{color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-weight:600;font-size:18px;line-height:1.2}
+.card h3 a{color:#fff;text-decoration:none}
+.card h3 a:hover{color:var(--rose)}
+.card p{color:var(--soft);font-size:15px;margin:0 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;background:#120a16;color:var(--dusk);border:1px solid var(--line)}
+.tag.ok{color:#9be7c4}.tag.no{color:var(--rose)}
+.sec{border-top:1px solid var(--line)}
+.sec>.wrap>p{color:var(--soft)}
+footer{color:var(--dusk);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Threat Intel Hub <span style="color:var(--rose)">TIH</span></h1>
+  <p class="lead">Pega una IP, un dominio, un enlace, un hash o un CVE. El panel reconoce qué es y te da los botones para buscarlo en cada servicio.</p>
+
+  <form class="tool" id="f">
+   <label for="q">Indicador a investigar</label>
+   <div class="row">
+    <input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8.8.8.8 · dominio.com · hxxps://… · hash · CVE-2021-44228" value="8.8.8.8">
+    <button type="submit">Buscar</button>
+    <button type="button" class="ghost" id="clr">Borrar</button>
+   </div>
+   <div class="kind" id="kind" aria-live="polite"></div>
+   <div class="go" id="go"></div>
+   <p class="sample" id="smp">El 8.8.8.8 es solo un ejemplo, son los DNS públicos de Google.</p>
+   <div class="warn">Los enlaces sospechosos escritos como hxxp o con [.] se arreglan solos para buscar. Nunca abras el enlace sospechoso directamente. Y no subas documentos con datos personales a VirusTotal, ANY.RUN, Hybrid Analysis o Triage, porque otros usuarios pueden verlos. Mejor busca por hash.</div>
+  </form>
+
+  <nav class="links" aria-label="Secciones">
+   <a href="#ip">IP y dominios</a><a href="#url">Enlaces</a><a href="#mal">Malware</a><a href="#vul">Vulnerabilidades</a><a href="#ti">Threat Intelligence</a>
+  </nav>
+ </div>
+</header>
+
+<main id="cats"></main>
+
+<footer class="band sec"><div class="wrap">Threat Intel Hub TIH. Las 20 webs salen de una recopilación de La Cara Oculta del Hacking, revisadas y comentadas. Este panel no tiene relación con los servicios que enlaza. Cada búsqueda se abre en la web del servicio, que sí recibe lo que buscas. El panel no guarda ni envía nada por su cuenta y solo recuerda la última búsqueda en tu propio navegador.</div></footer>
+
+<script>
+{
+const S=[
+ {id:'ip',t:'IP y dominios',d:'Quién está detrás de una dirección y si tiene mala fama.',w:[
+  ['AbuseIPDB','https://www.abuseipdb.com','Reputación de IPs y denuncias de abuso de otros usuarios. Muy rápido para saber si una IP ataca.','Sin cuenta',1],
+  ['Cisco Talos','https://talosintelligence.com/reputation_center','Reputación de IPs y dominios según Cisco, con la categoría de la web.','Sin cuenta',1],
+  ['GreyNoise','https://viz.greynoise.io','Te dice si una IP solo es ruido de internet, como bots y escáneres, o algo dirigido.','Búsquedas limitadas',0],
+  ['VirusTotal','https://www.virustotal.com','IPs, dominios, enlaces y archivos contra más de 70 antivirus. La navaja suiza.','Sin cuenta',1]]},
+ {id:'url',t:'Análisis de enlaces',d:'Para saber qué hace una web sin abrirla tú.',w:[
+  ['urlscan.io','https://urlscan.io','Visita la web por ti, hace captura y muestra a qué servidores llama. Ojo, los escaneos públicos los ve cualquiera.','Sin cuenta',1],
+  ['URLhaus','https://urlhaus.abuse.ch','Base de datos de enlaces que reparten malware, de abuse.ch.','Sin cuenta',1],
+  ['PhishTank','https://phishtank.org','Repositorio colaborativo de phishing. Lleva años casi parado y no admite registros nuevos.','Poco actualizado',0],
+  ['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search','Lo que usa Chrome para avisarte de una web peligrosa.','Sin cuenta',1]]},
+ {id:'mal',t:'Análisis de malware',d:'Sandboxes y repositorios de muestras. Busca por hash antes de subir nada.',w:[
+  ['ANY.RUN','https://app.any.run','Sandbox interactiva, ves el malware ejecutarse en directo. La versión gratis deja todo público.','Pide cuenta',0],
+  ['Hybrid Analysis','https://www.hybrid-analysis.com','Informes detallados de archivos y enlaces, de CrowdStrike. Buscar por hash es libre.','Subir pide cuenta',0],
+  ['Triage','https://tria.ge','Análisis estático y dinámico con informes muy completos. Rápido y bueno.','Pide cuenta',0],
+  ['MalwareBazaar','https://bazaar.abuse.ch','Muestras de malware con su familia y sus IOCs. Ideal para saber qué es un hash.','Sin cuenta',1]]},
+ {id:'vul',t:'Vulnerabilidades',d:'Para saber si un fallo es grave y si ya lo están aprovechando.',w:[
+  ['CVE.org','https://www.cve.org','El registro oficial de cada CVE con su descripción.','Sin cuenta',1],
+  ['NVD','https://nvd.nist.gov','Ficha técnica de cada CVE con su nota de gravedad CVSS.','Sin cuenta',1],
+  ['Exploit-DB','https://www.exploit-db.com','Exploits y pruebas de concepto publicadas. Solo para estudiar en tu laboratorio.','Sin cuenta',1],
+  ['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog','Fallos que ya se están explotando de verdad. Lo primero que se parchea.','Sin cuenta',1]]},
+ {id:'ti',t:'Threat Intelligence e IOC',d:'Para cruzar un indicador con campañas y familias conocidas.',w:[
+  ['AlienVault OTX','https://otx.alienvault.com','Plataforma colaborativa con pulsos de campañas, hashes, dominios e IPs.','Mejor con cuenta',0],
+  ['ThreatFox','https://threatfox.abuse.ch','IOCs de malware verificados y al día, de abuse.ch.','Sin cuenta',1],
+  ['Pulsedive','https://pulsedive.com','Contexto y riesgo de un indicador, con sus relaciones.','Búsquedas limitadas',0],
+  ['IBM X-Force Exchange','https://exchange.xforce.ibmcloud.com','Inteligencia de amenazas de IBM con informes de malware.','Pide cuenta',0]]}
+];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('cats').innerHTML=S.map(c=>`<section class="band sec" id="${c.id}"><div class="wrap"><h2>${c.t}</h2><p>${c.d}</p><div class="grid">${c.w.map(([n,u,d,tg,ok])=>`<article class="card"><h3><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a></h3><p>${d}</p><div class="tags"><span class="tag ${ok?'ok':'no'}">${tg}</span><span class="tag">${new URL(u).hostname.replace(/^www\./,'')}</span></div></article>`).join('')}</div></div></section>`).join('');
+
+const clean=v=>v.trim().replace(/^hxxp/i,'http').replace(/\[\.\]|\(\.\)|\{\.\}/g,'.').replace(/\[:\]/g,':').replace(/\s+/g,'');
+const kind=v=>{
+ if(/^cve-\d{4}-\d{4,}$/i.test(v))return'cve';
+ if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v))return v.split('.').every(n=>n<256)?'ip':'';
+ if(/^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i.test(v))return'hash';
+ if(/^https?:\/\//i.test(v)||v.includes('/'))return'url';
+ if(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v))return'dom';
+ return'';
+};
+const N={ip:'una IP',dom:'un dominio',url:'un enlace',hash:'un hash',cve:'un CVE'};
+const host=v=>{try{return new URL(/^https?:/i.test(v)?v:'http://'+v).hostname}catch{return v}};
+const E=encodeURIComponent;
+const hp=h=>h.length==32?'md5':h.length==40?'sha1':'sha256';
+const L={
+ ip:v=>[['VirusTotal','https://www.virustotal.com/gui/ip-address/'+v],['AbuseIPDB','https://www.abuseipdb.com/check/'+v],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+v],['GreyNoise','https://viz.greynoise.io/ip/'+v],['AlienVault OTX','https://otx.alienvault.com/indicator/ip/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v],['urlscan.io','https://urlscan.io/search/#ip%3A'+v],['X-Force','https://exchange.xforce.ibmcloud.com/ip/'+v]],
+ dom:v=>[['VirusTotal','https://www.virustotal.com/gui/domain/'+v],['urlscan.io','https://urlscan.io/search/#page.domain%3A'+v],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search?url='+E(v)],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+v],['AbuseIPDB','https://www.abuseipdb.com/check/'+v],['AlienVault OTX','https://otx.alienvault.com/indicator/domain/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v]],
+ url:v=>{const h=E(host(v)),s='busca el dominio '+host(v);return[['VirusTotal','https://www.virustotal.com/gui/search/'+E(E(v))],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search?url='+E(v)],['urlscan.io','https://urlscan.io/search/#page.domain%3A'+h,s],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+h,s],['AlienVault OTX','https://otx.alienvault.com/indicator/domain/'+h,s]]},
+ hash:v=>[['VirusTotal','https://www.virustotal.com/gui/file/'+v],['MalwareBazaar','https://bazaar.abuse.ch/browse.php?search='+hp(v)+'%3A'+v],['Hybrid Analysis','https://www.hybrid-analysis.com/search?query='+v],['Triage','https://tria.ge/s?q='+v],['AlienVault OTX','https://otx.alienvault.com/indicator/file/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v],['X-Force','https://exchange.xforce.ibmcloud.com/malware/'+v]],
+ cve:v=>{v=v.toUpperCase();return[['NVD','https://nvd.nist.gov/vuln/detail/'+v],['CVE.org','https://www.cve.org/CVERecord?id='+v],['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext='+v],['Exploit-DB','https://www.exploit-db.com/search?cve='+v.slice(4)],['AlienVault OTX','https://otx.alienvault.com/indicator/cve/'+v]]}
+};
+const q=document.getElementById('q'),k=document.getElementById('kind'),g=document.getElementById('go'),smp=document.getElementById('smp');
+const run=()=>{
+ const v=clean(q.value),t=kind(v);
+ smp.hidden=q.value.trim()!=='8.8.8.8';
+ if(!v){k.textContent='';g.innerHTML='';try{localStorage.removeItem('panel-q')}catch{}return}
+ if(!t){k.textContent='No reconozco qué es. Prueba con una IP, un dominio, un enlace, un hash MD5, SHA1 o SHA256, o un CVE.';g.innerHTML='';return}
+ const show=t=='url'||v!==q.value.trim()?` como <b>${e(v)}</b>`:'';
+ k.innerHTML=`Parece <b>${N[t]}</b>${show}. Ábrelo en:`;
+ g.innerHTML=L[t](v).map(([n,u,s])=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(n)}${s?`<span>${e(s)}</span>`:''}</a>`).join('');
+ try{localStorage.setItem('panel-q',q.value)}catch{}
+};
+try{const s=localStorage.getItem('panel-q');if(s)q.value=s}catch{}
+document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
+q.addEventListener('input',run);
+document.getElementById('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
+run();
+}
+</script>
+</body>
+</html>
