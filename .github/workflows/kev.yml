@@ -1,0 +1,31 @@
+name: Actualizar KEV
+on:
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  kev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar el catálogo de CISA
+        run: |
+          curl -fsSL --retry 3 -o /tmp/k.json https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json
+          jq -c '{version: .catalogVersion, v: ([.vulnerabilities[] | [.cveID, .vendorProject, .product, .vulnerabilityName, .dateAdded, .dueDate, (if .knownRansomwareCampaignUse == "Known" then 1 else 0 end)]] | sort_by([.[4], .[0]]) | reverse)}' /tmp/k.json > /tmp/n.json
+          test "$(jq '.v | length' /tmp/n.json)" -gt 1000
+          mv /tmp/n.json kev.json
+      - name: Guardar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "esuntimo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kev.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "KEV actualizado"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
