@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-IuXUN4o3lif3CD4V7c2ITaEyTgfpOwkgmrsL03gFIQs='; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Threat Intel Hub TIH</title>
-<meta name="description" content="Pega una IP, un dominio, un enlace, un hash o un CVE y búscalo en los principales servicios de threat intelligence. Gratis y sin registro.">
+<meta name="description" content="Investiga una IP, un dominio, un enlace, un hash o un CVE. Extrae indicadores de un texto, analiza cabeceras de correo y mira qué fallos se están explotando. Gratis y sin registro.">
 <meta property="og:title" content="Threat Intel Hub TIH">
-<meta property="og:description" content="Pega una IP, un dominio, un enlace, un hash o un CVE y búscalo en los principales servicios de threat intelligence.">
+<meta property="og:description" content="Investiga indicadores, analiza cabeceras de correo y mira qué fallos se están explotando.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tih.esuntimo.es/">
 <meta property="og:image" content="https://tih.esuntimo.es/og.png">
@@ -21,148 +21,449 @@
 <meta name="theme-color" content="#1a0f1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0f1f'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23ff8fa3' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23ff8fa3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#a592bc;--rose:#ff8fa3;--panel:#251830;--line:#3a2a47}
+:root{color-scheme:dark;--bg:#1a0f1f;--deep:#120a16;--panel:#231629;--line:#402e4c;--ink:#fff;--soft:#d9cfe3;--dusk:#b3a2c6;--rose:#ff8fa3;--ok:#8fe3bd;--amb:#ffd08a;--red:#ff9a9a;--mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:68px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-weight:300;font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 8px}
-h2{font-weight:600;font-size:26px;line-height:1.15;margin:0 0 4px}
-p{margin:0 0 12px;max-width:70ch}
-.lead{color:var(--soft);font-size:17px}
-a{color:var(--rose)}
-.tool{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);margin-top:20px}
-label{display:block;font-weight:600;margin-bottom:8px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-input{flex:1 1 260px;font:16px/1.3 ui-monospace,Menlo,Consolas,monospace;background:#120a16;color:#fff;border:1px solid var(--dusk);border-radius:12px;padding:12px 14px;min-height:48px}
-input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-button{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--rose);color:#2a0d16}
-button.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
-.kind{margin:16px 0 10px;color:var(--soft);overflow-wrap:anywhere}
-.kind b{color:var(--rose)}
-.go{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
-.go a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:10px 14px;border-radius:12px;background:#120a16;border:1px solid var(--line);text-decoration:none;color:#fff;overflow-wrap:anywhere}
-.go a span{font-size:13px;color:var(--dusk)}
-.go a:hover{border-color:var(--rose)}
-.warn{margin-top:18px;padding:14px 16px;border-radius:12px;background:#3a1626;color:#ffd9e0;font-size:15px}
-.sample{font-size:13px;color:var(--dusk);margin-top:10px}
-.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
-.links a{color:var(--soft);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h3{margin:0 0 4px;font-weight:600;font-size:18px;line-height:1.2}
-.card h3 a{color:#fff;text-decoration:none}
-.card h3 a:hover{color:var(--rose)}
-.card p{color:var(--soft);font-size:15px;margin:0 0 10px}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:13px;padding:2px 9px;border-radius:99px;background:#120a16;color:var(--dusk);border:1px solid var(--line)}
-.tag.ok{color:#9be7c4}.tag.no{color:var(--rose)}
-.sec{border-top:1px solid var(--line)}
-.sec>.wrap>p{color:var(--soft)}
-footer{color:var(--dusk);font-size:14px}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+h1{font-weight:300;font-size:clamp(32px,5vw,48px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:600;font-size:clamp(23px,3vw,28px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-weight:600;font-size:18px;line-height:1.25;margin:0 0 6px}
+h4{font-weight:600;font-size:15px;color:var(--soft);margin:20px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.sub{color:var(--soft)}.mut{color:var(--dusk);font-size:14px;margin-top:12px}
+a{color:var(--rose);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;gap:24px;height:56px}
+.top b{white-space:nowrap}.top b span{color:var(--rose)}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.top nav a,.tabs button{flex:none}.top nav a{color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap;padding:12px 10px}
+.top nav a:hover{color:#fff}
+main>section{padding-block:clamp(36px,5vw,60px);border-bottom:1px solid var(--line)}
+label.l{display:block;font-weight:600;margin-bottom:8px}
+input[type=text],input[type=search],textarea{width:100%;font:16px/1.45 var(--mono);background:var(--deep);color:#fff;border:1px solid #7b678f;border-radius:10px;padding:12px 14px;min-height:50px}
+textarea{min-height:170px;resize:vertical;display:block}
+::placeholder{color:#9584a8;opacity:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>input{flex:1 1 280px;width:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.pri,.gh{font-weight:600;min-height:50px;padding:0 20px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#2a0d16}
+.gh{background:none;color:var(--soft);border-color:var(--line)}
+.sm{font-size:14px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--soft);white-space:nowrap}
+.sm:hover,.gh:hover{border-color:var(--rose);color:#fff}
+.ex{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--dusk)}
+.ex button{border:0;background:none;padding:8px 0;font:14px var(--mono);color:var(--rose);text-decoration:underline;text-underline-offset:3px}
+#res:not(:empty){margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.rh>div:first-child{flex:1 1 300px}.ty{color:var(--rose);font-weight:600;font-size:15px}
+.val{font:600 clamp(18px,2.4vw,23px)/1.35 var(--mono);overflow-wrap:anywhere;margin:2px 0 0;max-width:none}
+.cp{display:flex;gap:8px;flex-wrap:wrap}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;padding-top:16px}
+.rb h4:first-child{margin-top:0}
+dl{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:7px 18px;margin:0;font-size:15px}
+dt{color:var(--dusk)}dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:14px;line-height:1.6}
+.notes{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;font-size:15px}
+.notes li{padding-left:24px;position:relative;color:var(--soft)}
+.notes li::before{content:"";position:absolute;left:3px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--dusk)}
+.notes .a::before{background:var(--amb)}.notes .r::before{background:var(--red)}.notes .r{color:#fff;font-weight:600}
+.st{margin:0;padding-left:20px;color:var(--soft);font-size:15px;display:grid;gap:6px}
+.go{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px}
+.go a{display:flex;flex-direction:column;justify-content:center;min-height:50px;padding:7px 12px;border-radius:8px;background:var(--deep);border:1px solid var(--line);text-decoration:none;color:#fff;font-size:15px;line-height:1.3}
+.go a span{font-size:13px;color:var(--dusk)}.go a:hover{border-color:var(--rose)}
+.dest{margin-top:16px;display:grid;gap:8px;justify-items:start}
+.ioc{font:14px/1.5 var(--mono);text-align:left;overflow-wrap:anywhere;border:0;background:none;color:var(--rose);padding:6px 0;text-decoration:underline;text-decoration-color:#8b4d60;text-underline-offset:3px}
+.ioc:hover{text-decoration-color:var(--rose)}
+.empty{color:var(--soft);margin:0}.multi{margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.multi p{margin:0}
+[hidden]{display:none!important}
+.care{margin:18px 0 0;color:var(--soft);font-size:15px;max-width:80ch}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:20px 0 22px;scrollbar-width:none}
+.tabs button{border:0;background:none;color:var(--soft);padding:12px 14px;min-height:48px;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs [aria-selected=true]{color:#fff;font-weight:600;border-color:var(--rose)}
+.tabs button:focus-visible{outline-offset:-3px}
+.pane{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 40px;align-items:start}
+.pane .h{color:var(--soft);font-size:15px}
+.ck{display:inline-flex;gap:10px;align-items:center;min-height:44px;color:var(--soft);font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--rose);margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar b{margin-right:auto}
+.iocs{list-style:none;margin:0;padding:0;columns:2 230px;column-gap:28px}.iocs li{break-inside:avoid}
+.auth{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.auth div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.auth span{display:block;font-size:14px;color:var(--dusk)}.auth .ok b{color:var(--ok)}.auth .a b{color:var(--amb)}.auth .r b{color:var(--red)}
+#hr dl{margin-top:20px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--dusk);font-weight:600}th,td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}td{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;min-width:90px}
+.dz{border:2px dashed #7b678f;border-radius:12px;padding:26px 18px;text-align:center;background:var(--deep)}.dz.on{border-color:var(--rose)}
+.dz p{margin:10px auto 0;color:var(--dusk);font-size:14px}.dz label{display:inline-flex;align-items:center;cursor:pointer}.dz input{position:absolute;opacity:0;width:1px;height:1px}.dz:focus-within{outline:3px solid var(--rose)}
+.hashes{margin:18px 0;display:grid;gap:10px}.hashes div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center}.hashes span{color:var(--dusk);font-size:14px}code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+pre{margin:0;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow-y:auto}#dx{margin-top:14px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 44px;margin:22px 0}.stats b{display:block;font-size:30px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}.stats span{color:var(--dusk);font-size:14px}
+.klist{list-style:none;margin:12px 0 0;padding:0}
+.klist li{display:grid;grid-template-columns:165px minmax(0,1fr) auto;gap:4px 20px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+#kMore{margin-top:20px}.klist .none{display:block;color:var(--soft)}.klist p{margin:2px 0 0;color:var(--dusk);font-size:14px;max-width:none}.klist time{color:var(--dusk);font-size:14px;font-variant-numeric:tabular-nums}
+.klist em{font-style:normal;font-size:13px;font-weight:600;color:#2a0d16;background:var(--red);border-radius:4px;padding:1px 7px;margin-left:10px;white-space:nowrap}
+.fil{display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center;margin-top:18px}.fil input[type=search]{flex:0 1 420px}
+#cats section{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:12px 40px;padding:26px 0;border-top:1px solid var(--line)}
+#cats section>div p{color:var(--dusk);font-size:15px}
+#cats{margin-top:22px}#cats ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 32px}
+#cats li a{font-weight:600;color:#fff;text-decoration-color:#8b4d60}#cats li a:hover{color:var(--rose)}#cats li p{color:var(--soft);font-size:15px;margin:3px 0 4px}
+.ac{font-size:13px;color:var(--ok)}.c1{color:var(--amb)}.c2{color:var(--red)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:17px;padding:15px 0}details ol{margin:0 0 20px;padding-left:22px;display:grid;gap:9px;color:var(--soft);max-width:75ch}details ol b{color:#fff}
+.gl{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));display:grid;gap:18px 40px;margin-top:18px}.gl div{font-size:15px}.gl dt{color:#fff;font-weight:600}.gl dd{font:inherit;color:var(--soft);line-height:1.5}
+footer{color:var(--dusk);font-size:14px;padding-block:32px 48px}footer p{max-width:85ch}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#fff;color:#1a0f1f;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.18s}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.rb,.pane,#cats section{grid-template-columns:minmax(0,1fr)}.klist li{grid-template-columns:minmax(0,1fr) auto}.klist li div{grid-column:1/-1;grid-row:2}.top b i{display:none}.top .w{gap:10px}}
+@media(max-width:520px){dl:not(.gl){grid-template-columns:minmax(0,1fr);gap:0}dl:not(.gl) dd{margin-bottom:9px}.row>input{flex:1 1 100%}.row .pri,.row .gh{flex:1 0 auto}.hashes div{grid-template-columns:minmax(0,1fr) auto}.hashes code{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band">
- <div class="wrap">
-  <h1>Threat Intel Hub <span style="color:var(--rose)">TIH</span></h1>
-  <p class="lead">Pega una IP, un dominio, un enlace, un hash o un CVE. El panel reconoce qué es y te da los botones para buscarlo en cada servicio.</p>
+<header class="top"><div class="w"><b><i style="font-style:normal">Threat Intel Hub </i><span>TIH</span></b><nav aria-label="Secciones"><a href="#investigar">Investigar</a><a href="#mesa">Analizar</a><a href="#kev">Explotados</a><a href="#dir">Herramientas</a><a href="#guias">Guías</a></nav></div></header>
+<main>
+<section id="investigar"><div class="w">
+ <h1>¿Qué quieres investigar?</h1>
+ <p class="sub">Pega una IP, un dominio, un enlace, un correo, un hash o un CVE. Lo desmonta aquí mismo y te da la búsqueda hecha en cada servicio.</p>
+ <form id="f"><label class="l" for="q">Indicador</label>
+  <div class="row"><input type="text" id="q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="IP, dominio, hxxps://, hash, CVE" value="8.8.8.8"><button class="pri" type="submit">Investigar</button><button class="gh" type="button" id="clr">Borrar</button></div>
+  <div class="ex"><span>Prueba con</span><button type="button" data-go="CVE-2021-44228">CVE-2021-44228</button><button type="button" data-go="xn--pypal-4ve.com">xn--pypal-4ve.com</button><button type="button" data-go="275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f">hash de EICAR</button><button type="button" data-go="T1566.002">T1566.002</button></div>
+  <p class="mut" id="smp">El 8.8.8.8 es solo un ejemplo, son los DNS públicos de Google.</p></form>
+ <div class="multi" id="multi" hidden><p id="multiT"></p><button type="button" class="pri" id="multiB">Verlos todos</button></div>
+ <div id="res" aria-live="polite"></div>
+ <p class="care">No abras nunca el enlace sospechoso directamente. Y no subas documentos con datos personales a una sandbox pública, porque otros usuarios pueden verlos. Busca primero por hash.</p>
+</div></section>
 
-  <form class="tool" id="f">
-   <label for="q">Indicador a investigar</label>
-   <div class="row">
-    <input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8.8.8.8 · dominio.com · hxxps://… · hash · CVE-2021-44228" value="8.8.8.8">
-    <button type="submit">Buscar</button>
-    <button type="button" class="ghost" id="clr">Borrar</button>
-   </div>
-   <div class="kind" id="kind" aria-live="polite"></div>
-   <div class="go" id="go"></div>
-   <p class="sample" id="smp">El 8.8.8.8 es solo un ejemplo, son los DNS públicos de Google.</p>
-   <div class="warn">Los enlaces sospechosos escritos como hxxp o con [.] se arreglan solos para buscar. Nunca abras el enlace sospechoso directamente. Y no subas documentos con datos personales a VirusTotal, ANY.RUN, Hybrid Analysis o Triage, porque otros usuarios pueden verlos. Mejor busca por hash.</div>
-  </form>
+<section id="mesa"><div class="w">
+ <h2>Mesa de análisis</h2><p class="sub">Todo se calcula dentro de tu navegador. Lo que pegues o elijas aquí no se envía a ningún sitio.</p>
+ <div class="tabs" role="tablist" aria-label="Herramientas de análisis"><button type="button" role="tab" id="t-x" aria-controls="p-x">Extraer indicadores</button><button type="button" role="tab" id="t-h" aria-controls="p-h">Cabeceras de correo</button><button type="button" role="tab" id="t-a" aria-controls="p-a">Hash de un archivo</button><button type="button" role="tab" id="t-d" aria-controls="p-d">Decodificar</button></div>
+ <div class="pane" role="tabpanel" id="p-x" aria-labelledby="t-x"><div><label class="l" for="xt">Texto, correo, registro o informe</label><textarea id="xt" spellcheck="false" autocapitalize="off" placeholder="Pega aquí el texto completo"></textarea><label class="ck"><input type="checkbox" id="xp" checked>Quitar IPs privadas y reservadas</label><p class="h">Saca los enlaces, dominios, IPs, correos, hashes, CVE y técnicas ATT&amp;CK, sin repetir. Entiende hxxp y [.].</p></div><div id="xr" aria-live="polite"></div></div>
+ <div class="pane" role="tabpanel" id="p-h" aria-labelledby="t-h" hidden><div><label class="l" for="ht">Cabeceras completas</label><textarea id="ht" spellcheck="false" autocapitalize="off" placeholder="Received: from…"></textarea><p class="h" style="margin-top:12px">En Gmail abre el correo, menú de tres puntos y Mostrar original. En Outlook, Archivo y Propiedades. En Proton Mail, menú de tres puntos y Ver cabeceras.</p></div><div id="hr" aria-live="polite"></div></div>
+ <div class="pane" role="tabpanel" id="p-a" aria-labelledby="t-a" hidden><div><div class="dz" id="dz"><label class="pri"><input type="file" id="af">Elegir archivo</label><p>O arrástralo hasta aquí. Elegirlo no lo ejecuta.</p></div><p class="h" style="margin-top:12px">Calcula MD5, SHA-1, SHA-256 y SHA-512, y mira qué es de verdad por sus primeros bytes. No dice si es malware, para eso busca después el SHA-256.</p></div><div id="ar" aria-live="polite"></div></div>
+ <div class="pane" role="tabpanel" id="p-d" aria-labelledby="t-d" hidden><div><label class="l" for="dt">Texto codificado</label><textarea id="dt" spellcheck="false" autocapitalize="off" placeholder="aHR0cHM6Ly8…"></textarea><p class="h" style="margin-top:12px">Prueba solo con Base64, URL, hexadecimal, entidades HTML, ROT13 y las órdenes de PowerShell con -enc. Decodificar no ejecuta nada.</p></div><div id="dr" aria-live="polite"></div></div>
+</div></section>
 
-  <nav class="links" aria-label="Secciones">
-   <a href="#ip">IP y dominios</a><a href="#url">Enlaces</a><a href="#mal">Malware</a><a href="#vul">Vulnerabilidades</a><a href="#ti">Threat Intelligence</a><a href="#pas">Contraseñas</a>
-  </nav>
- </div>
-</header>
+<section id="kev"><div class="w">
+ <h2>Fallos que se están explotando</h2><p class="sub">El catálogo KEV de CISA reúne las vulnerabilidades con ataques confirmados. Es la mejor lista para decidir qué parchear primero.</p>
+ <div class="stats" id="kStats"></div>
+ <div class="fil"><input type="search" id="kq" aria-label="Buscar en el catálogo" placeholder="Fabricante, producto o CVE" autocomplete="off" spellcheck="false"><label class="ck"><input type="checkbox" id="kr">Solo los usados en ransomware</label></div>
+ <p class="mut" id="kSt" aria-live="polite">Cargando el catálogo…</p>
+ <ul class="klist" id="kList"></ul><button type="button" class="gh" id="kMore" hidden>Ver más</button>
+</div></section>
 
-<main id="cats"></main>
+<section id="dir"><div class="w">
+ <h2>Herramientas</h2><p class="sub">Servicios externos elegidos y comentados. Cada búsqueda la recibe el servicio que abras.</p>
+ <div class="fil"><input type="search" id="wq" aria-label="Buscar herramienta" placeholder="sandbox, certificados, correo" autocomplete="off" spellcheck="false"><label class="ck"><input type="checkbox" id="wf">Solo sin cuenta</label><span class="mut" id="wn" style="margin:0" aria-live="polite"></span></div>
+ <div id="cats"></div>
+</div></section>
 
-<footer class="band sec"><div class="wrap">Threat Intel Hub TIH. Las 20 webs salen de una recopilación de La Cara Oculta del Hacking, revisadas y comentadas. Las de contraseñas están añadidas aparte. Este panel no tiene relación con los servicios que enlaza. Cada búsqueda se abre en la web del servicio, que sí recibe lo que buscas. El panel no guarda ni envía nada por su cuenta y solo recuerda la última búsqueda en tu propio navegador.</div></footer>
-
+<section id="guias"><div class="w">
+ <h2>Guías de actuación</h2><p class="sub">Qué hacer y en qué orden. Son un punto de partida, si tu empresa tiene su propio procedimiento manda ese.</p>
+ <details open><summary>Me ha llegado un correo sospechoso</summary><ol><li><b>No pulses ni contestes.</b> Tampoco descargues las imágenes, que pueden avisar de que lo has abierto.</li><li><b>Saca las cabeceras</b> y pégalas en la mesa de análisis. Mira DMARC, a quién irían las respuestas y qué servidor lo envió.</li><li><b>Extrae los indicadores</b> del texto e investiga cada dominio. Mira la fecha de registro.</li><li><b>Si hay adjunto,</b> calcula su SHA-256 y busca por hash. No lo subas si puede llevar datos personales.</li><li><b>Busca a quién más le llegó</b> por remitente, asunto y dominio, y retíralo de los buzones.</li><li><b>Avisa.</b> En España, el 017 de INCIBE es gratis para particulares y empresas.</li></ol></details>
+ <details><summary>Alguien pulsó el enlace y metió su contraseña</summary><ol><li><b>Cambia la contraseña</b> desde otro equipo que sepas que está limpio, y también donde la repitiera.</li><li><b>Cierra todas las sesiones abiertas.</b> Cambiar la contraseña no siempre echa al que ya entró.</li><li><b>Revisa el doble factor.</b> Quita los dispositivos y métodos que no reconozcas.</li><li><b>Mira las reglas de reenvío del correo.</b> Es donde se esconden para seguir leyendo.</li><li><b>Revisa los accesos recientes</b> y anota IPs y horas.</li><li><b>Si hay datos personales afectados,</b> la empresa tiene 72 horas para valorar si lo notifica a la AEPD.</li></ol></details>
+ <details><summary>Un archivo puede ser malware</summary><ol><li><b>No lo abras</b> y no lo borres todavía, es la prueba.</li><li><b>Calcula el hash</b> aquí y búscalo. Fíjate en la familia, no solo en cuántos motores lo marcan.</li><li><b>Si ya se ejecutó,</b> desconecta el equipo de la red sin apagarlo, para no perder lo que hay en memoria.</li><li><b>Saca del informe</b> los dominios e IPs con los que habla y búscalos en el resto de la red.</li><li><b>Da por robadas las contraseñas</b> guardadas en ese equipo y cámbialas desde otro.</li></ol></details>
+ <details><summary>Ha salido una vulnerabilidad nueva</summary><ol><li><b>Mira si está en el catálogo KEV.</b> Si está, es lo primero.</li><li><b>Comprueba si la usas</b> y en qué versión. El inventario ahorra horas.</li><li><b>Mira si está expuesta a internet.</b> Un CVSS alto en un equipo aislado corre menos prisa que uno medio de cara al público.</li><li><b>Parchea o mitiga</b> según diga el fabricante, y apunta lo que queda pendiente.</li><li><b>Busca señales de que ya entraron.</b> El parche cierra la puerta, pero no echa a nadie.</li></ol></details>
+ <h3 style="margin-top:38px">Vocabulario mínimo</h3>
+ <dl class="gl"><div><dt>IOC</dt><dd>Indicador de compromiso. Un rastro de un ataque, como una IP, un dominio o un hash.</dd></div><div><dt>TTP</dt><dd>Tácticas, técnicas y procedimientos. Cómo trabaja un atacante. Cambia mucho menos que sus IPs.</dd></div><div><dt>CVSS</dt><dd>Nota de 0 a 10 de lo grave que es un fallo. No dice si lo están atacando.</dd></div><div><dt>EPSS</dt><dd>Probabilidad, de 0 a 1, de que un fallo se explote en los próximos 30 días.</dd></div><div><dt>KEV</dt><dd>Lista de fallos con explotación confirmada, de la agencia CISA de Estados Unidos.</dd></div><div><dt>C2</dt><dd>Servidor de mando y control, desde donde se dan órdenes a un equipo infectado.</dd></div><div><dt>TLP</dt><dd>Con quién se puede compartir algo. RED solo los presentes, AMBER tu organización y clientes que lo necesiten, GREEN la comunidad, CLEAR todo el mundo.</dd></div><div><dt>Desactivar un indicador</dt><dd>Escribirlo como hxxp o con [.] para que nadie lo pulse sin querer en un informe.</dd></div></dl>
+</div></section>
+</main>
+<footer><div class="w"><p>Threat Intel Hub TIH es un proyecto independiente de <a href="https://esuntimo.es">esuntimo.es</a>, sin relación con los servicios que enlaza. La lista de herramientas partió de una recopilación de La Cara Oculta del Hacking. Los datos de fallos explotados son del catálogo público KEV de CISA.</p><p>El panel no tiene servidor, cookies ni registro. Solo recuerda la última búsqueda en tu propio navegador, y se borra con el botón Borrar. Da pistas, no veredictos.</p></div></footer>
+<div id="toast" role="status"></div>
 <script>
 {
-const S=[
- {id:'ip',t:'IP y dominios',d:'Quién está detrás de una dirección y si tiene mala fama.',w:[
-  ['AbuseIPDB','https://www.abuseipdb.com','Reputación de IPs y denuncias de abuso de otros usuarios. Muy rápido para saber si una IP ataca.','Sin cuenta',1],
-  ['Cisco Talos','https://talosintelligence.com/reputation_center','Reputación de IPs y dominios según Cisco, con la categoría de la web.','Sin cuenta',1],
-  ['GreyNoise','https://viz.greynoise.io','Te dice si una IP solo es ruido de internet, como bots y escáneres, o algo dirigido.','Búsquedas limitadas',0],
-  ['VirusTotal','https://www.virustotal.com','IPs, dominios, enlaces y archivos contra más de 70 antivirus. La navaja suiza.','Sin cuenta',1]]},
- {id:'url',t:'Análisis de enlaces',d:'Para saber qué hace una web sin abrirla tú.',w:[
-  ['urlscan.io','https://urlscan.io','Visita la web por ti, hace captura y muestra a qué servidores llama. Ojo, los escaneos públicos los ve cualquiera.','Sin cuenta',1],
-  ['URLhaus','https://urlhaus.abuse.ch','Base de datos de enlaces que reparten malware, de abuse.ch.','Sin cuenta',1],
-  ['PhishTank','https://phishtank.org','Repositorio colaborativo de phishing. Lleva años casi parado y no admite registros nuevos.','Poco actualizado',0],
-  ['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search','Lo que usa Chrome para avisarte de una web peligrosa.','Sin cuenta',1]]},
- {id:'mal',t:'Análisis de malware',d:'Sandboxes y repositorios de muestras. Busca por hash antes de subir nada.',w:[
-  ['ANY.RUN','https://app.any.run','Sandbox interactiva, ves el malware ejecutarse en directo. La versión gratis deja todo público.','Pide cuenta',0],
-  ['Hybrid Analysis','https://www.hybrid-analysis.com','Informes detallados de archivos y enlaces, de CrowdStrike. Buscar por hash es libre.','Subir pide cuenta',0],
-  ['Triage','https://tria.ge','Análisis estático y dinámico con informes muy completos. Rápido y bueno.','Pide cuenta',0],
-  ['MalwareBazaar','https://bazaar.abuse.ch','Muestras de malware con su familia y sus IOCs. Ideal para saber qué es un hash.','Sin cuenta',1]]},
- {id:'vul',t:'Vulnerabilidades',d:'Para saber si un fallo es grave y si ya lo están aprovechando.',w:[
-  ['CVE.org','https://www.cve.org','El registro oficial de cada CVE con su descripción.','Sin cuenta',1],
-  ['NVD','https://nvd.nist.gov','Ficha técnica de cada CVE con su nota de gravedad CVSS.','Sin cuenta',1],
-  ['Exploit-DB','https://www.exploit-db.com','Exploits y pruebas de concepto publicadas. Solo para estudiar en tu laboratorio.','Sin cuenta',1],
-  ['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog','Fallos que ya se están explotando de verdad. Lo primero que se parchea.','Sin cuenta',1]]},
- {id:'ti',t:'Threat Intelligence e IOC',d:'Para cruzar un indicador con campañas y familias conocidas.',w:[
-  ['AlienVault OTX','https://otx.alienvault.com','Plataforma colaborativa con pulsos de campañas, hashes, dominios e IPs.','Mejor con cuenta',0],
-  ['ThreatFox','https://threatfox.abuse.ch','IOCs de malware verificados y al día, de abuse.ch.','Sin cuenta',1],
-  ['Pulsedive','https://pulsedive.com','Contexto y riesgo de un indicador, con sus relaciones.','Búsquedas limitadas',0],
-  ['IBM X-Force Exchange','https://exchange.xforce.ibmcloud.com','Inteligencia de amenazas de IBM con informes de malware.','Pide cuenta',0]]},
- {id:'pas',t:'Contraseñas',d:'Si es fuerte y si ya se ha filtrado. Son dos preguntas distintas y hacen falta las dos. No escribas contraseñas en el buscador de arriba.',w:[
-  ['Password Strength Testing Tool','https://bitwarden.com/password-strength/','Calcula cuánto tardarían en romper una contraseña, con el motor zxcvbn. Es de Bitwarden y dice que no la envía a sus servidores. Aun así, prueba una parecida, no la tuya.','Sin cuenta',1],
-  ['Pwned Passwords','https://haveibeenpwned.com/Passwords','Te dice si una contraseña ya ha salido en filtraciones. Solo manda los 5 primeros caracteres de su huella SHA-1. Si sale, no la uses en ningún sitio.','Sin cuenta',1]]}
-];
-const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('cats').innerHTML=S.map(c=>`<section class="band sec" id="${c.id}"><div class="wrap"><h2>${c.t}</h2><p>${c.d}</p><div class="grid">${c.w.map(([n,u,d,tg,ok])=>`<article class="card"><h3><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a></h3><p>${d}</p><div class="tags"><span class="tag ${ok?'ok':'no'}">${tg}</span><span class="tag">${new URL(u).hostname.replace(/^www\./,'')}</span></div></article>`).join('')}</div></div></section>`).join('');
-
-const clean=v=>v.trim().replace(/^hxxp/i,'http').replace(/\[\.\]|\(\.\)|\{\.\}/g,'.').replace(/\[:\]/g,':').replace(/\s+/g,'');
+/*CORE*/
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const refang=v=>v.replace(/\bh(?:xx|\*\*|tt)p(s?)(?=\s?(?::|\[:))/gi,'http$1').replace(/\s?(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\))\s?/gi,'.').replace(/\[:\/\/\]/g,'://').replace(/\[:\]/g,':').replace(/\[(?:@|at)\]|\((?:@|at)\)/gi,'@').replace(/\[\/\]/g,'/');
+const defang=v=>{const m=/^(https?)(:\/\/)([^\/?#]*)(.*)$/i.exec(v);return m?m[1].replace(/tt/i,'xx')+m[2]+m[3].replace(/\./g,'[.]')+m[4]:v.replace(/\./g,'[.]').replace(/@/g,'[@]')};
+const ip4ok=v=>/^(?:\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>+n<256&&(n==='0'||n[0]!=='0'));
+const ip6ok=v=>{if(!/^[0-9a-f:.]+$/i.test(v)||!/:.*:/.test(v))return false;try{return !!new URL('http://['+v+']/').hostname}catch{return false}};
 const kind=v=>{
  if(/^cve-\d{4}-\d{4,}$/i.test(v))return'cve';
- if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v))return v.split('.').every(n=>n<256)?'ip':'';
- if(/^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i.test(v))return'hash';
- if(/^https?:\/\//i.test(v)||v.includes('/'))return'url';
- if(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v))return'dom';
+ if(/^T\d{4}(?:\.\d{3})?$/i.test(v))return'ttp';
+ if(/^AS\d{1,10}$/i.test(v))return'asn';
+ if(ip4ok(v))return'ip';
+ if(/^(?:\d{1,3}\.){3}\d{1,3}$/.test(v))return'';
+ if(/^(?:[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64}|[a-f0-9]{128})$/i.test(v))return'hash';
+ if(/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(v))return'mail';
+ if(/^https?:\/\//i.test(v))return'url';
+ if(ip6ok(v))return'ip6';
+ if(/^[^\s\/]+\.[^\s\/]+[\/?]/.test(v)||/^[^\s\/:]+\.[a-z\d-]+:\d{1,5}(?:\/|$)/i.test(v))return'url';
+ if(/^(?:[\p{L}\p{N}_](?:[\p{L}\p{N}_-]*[\p{L}\p{N}_])?\.)+[\p{L}][\p{L}\p{N}-]*[\p{L}\p{N}]\.?$/u.test(v))return'dom';
  return'';
 };
-const N={ip:'una IP',dom:'un dominio',url:'un enlace',hash:'un hash',cve:'un CVE'};
-const host=v=>{try{return new URL(/^https?:/i.test(v)?v:'http://'+v).hostname}catch{return v}};
-const E=encodeURIComponent;
-const hp=h=>h.length==32?'md5':h.length==40?'sha1':'sha256';
-const L={
- ip:v=>[['VirusTotal','https://www.virustotal.com/gui/ip-address/'+v],['AbuseIPDB','https://www.abuseipdb.com/check/'+v],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+v],['GreyNoise','https://viz.greynoise.io/ip/'+v],['AlienVault OTX','https://otx.alienvault.com/indicator/ip/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v],['urlscan.io','https://urlscan.io/search/#ip%3A'+v],['X-Force','https://exchange.xforce.ibmcloud.com/ip/'+v]],
- dom:v=>[['VirusTotal','https://www.virustotal.com/gui/domain/'+v],['urlscan.io','https://urlscan.io/search/#page.domain%3A'+v],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search?url='+E(v)],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+v],['AbuseIPDB','https://www.abuseipdb.com/check/'+v],['AlienVault OTX','https://otx.alienvault.com/indicator/domain/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v]],
- url:v=>{const h=E(host(v)),s='busca el dominio '+host(v);return[['VirusTotal','https://www.virustotal.com/gui/search/'+E(E(v))],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search?url='+E(v)],['urlscan.io','https://urlscan.io/search/#page.domain%3A'+h,s],['Cisco Talos','https://talosintelligence.com/reputation_center/lookup?search='+h,s],['AlienVault OTX','https://otx.alienvault.com/indicator/domain/'+h,s]]},
- hash:v=>[['VirusTotal','https://www.virustotal.com/gui/file/'+v],['MalwareBazaar','https://bazaar.abuse.ch/browse.php?search='+hp(v)+'%3A'+v],['Hybrid Analysis','https://www.hybrid-analysis.com/search?query='+v],['Triage','https://tria.ge/s?q='+v],['AlienVault OTX','https://otx.alienvault.com/indicator/file/'+v],['ThreatFox','https://threatfox.abuse.ch/browse.php?search=ioc%3A'+v],['X-Force','https://exchange.xforce.ibmcloud.com/malware/'+v]],
- cve:v=>{v=v.toUpperCase();return[['NVD','https://nvd.nist.gov/vuln/detail/'+v],['CVE.org','https://www.cve.org/CVERecord?id='+v],['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext='+v],['Exploit-DB','https://www.exploit-db.com/search?cve='+v.slice(4)],['AlienVault OTX','https://otx.alienvault.com/indicator/cve/'+v]]}
-};
-const q=document.getElementById('q'),k=document.getElementById('kind'),g=document.getElementById('go'),smp=document.getElementById('smp');
+const NAMES={ip:'IP versión 4',ip6:'IP versión 6',dom:'Dominio',url:'Enlace',hash:'Hash de archivo',cve:'Vulnerabilidad CVE',mail:'Correo electrónico',asn:'Sistema autónomo',ttp:'Técnica de MITRE ATT&CK'};
+/* Rangos especiales según el registro de IANA */
+const NETS=[['0.0.0.0',8,'Esta red'],['10.0.0.0',8,'Privada'],['100.64.0.0',10,'Compartida por operadores (CGNAT)'],['127.0.0.0',8,'El propio equipo (loopback)'],['169.254.0.0',16,'Autoasignada (link-local)'],['172.16.0.0',12,'Privada'],['192.0.0.0',24,'Reservada por IANA'],['192.0.2.0',24,'Para documentación'],['192.168.0.0',16,'Privada'],['198.18.0.0',15,'Para pruebas de rendimiento'],['198.51.100.0',24,'Para documentación'],['203.0.113.0',24,'Para documentación'],['224.0.0.0',4,'Multicast'],['240.0.0.0',4,'Reservada']];
+const n4=v=>v.split('.').reduce((a,b)=>a*256+ +b,0);
+const ipNet=v=>{const n=n4(v);const f=NETS.find(([b,l])=>{const s=2**(32-l);return Math.floor(n/s)===Math.floor(n4(b)/s)});return f?f[2]:''};
+const ex6=v=>{const h=new URL('http://['+v+']/').hostname.slice(1,-1);const [a,b]=h.split('::');const x=a?a.split(':'):[],y=b?b.split(':'):[];const g=b===undefined?x:[...x,...Array(8-x.length-y.length).fill('0'),...y];return g.map(p=>p.padStart(4,'0'))};
+const ip6Net=v=>{const g=ex6(v),h=g.join('');if(/^0{31}1$/.test(h))return'El propio equipo (loopback)';if(/^0{32}$/.test(h))return'Sin especificar';if(/^fe[89ab]/.test(h))return'Autoasignada (link-local)';if(/^f[cd]/.test(h))return'Privada (ULA)';if(/^ff/.test(h))return'Multicast';if(/^20010db8/.test(h))return'Para documentación';return''};
+/* Traduce xn--... a las letras que se ven */
+const puny=l=>{if(!/^xn--/i.test(l))return l;try{let i=0,n=128,b=72;const t=l.slice(4).toLowerCase(),c=t.lastIndexOf('-'),o=c>0?[...t.slice(0,c)].map(x=>x.charCodeAt(0)):[];
+ for(let p=c>0?c+1:0;p<t.length;){const old=i;for(let w=1,k=36;;k+=36){if(p>=t.length)return l;const ch=t.charCodeAt(p++),d=ch>=97&&ch<=122?ch-97:ch>=48&&ch<=57?ch-22:99;if(d>35)return l;i+=d*w;const q=k<=b?1:k>=b+26?26:k-b;if(d<q)break;w*=36-q}
+  const L=o.length+1;let e=i-old;e=old===0?Math.floor(e/700):e>>1;e+=Math.floor(e/L);let k=0;while(e>455){e=Math.floor(e/35);k+=36}b=k+Math.floor(36*e/(e+38));n+=Math.floor(i/L);i%=L;if(n>0x10ffff)return l;o.splice(i++,0,n)}
+ return String.fromCodePoint(...o)}catch{return l}};
+const SL2=/^(?:com|co|org|net|gob|gov|edu|ac|nom|or|ne|go|in|web)$/;
+const HOSTS=['github.io','gitlab.io','pages.dev','workers.dev','web.app','firebaseapp.com','netlify.app','vercel.app','herokuapp.com','onrender.com','blogspot.com','weebly.com','wixsite.com','webflow.io','glitch.me','r2.dev','azurewebsites.net','web.core.windows.net','s3.amazonaws.com','trycloudflare.com','ngrok.io','ngrok-free.app','duckdns.org','no-ip.org','ddns.net','hopto.org','zapto.org','sytes.net'];
+const SHORT=['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','v.gd','ow.ly','cutt.ly','rebrand.ly','rb.gy','shorturl.at','t.ly','s.id','lnkd.in','buff.ly','tiny.cc'];
+const TLDX=['top','xyz','click','icu','cyou','sbs','cfd','bond','rest','monster','quest','zip','mov','tk','ml','ga','cf','gq','buzz','lol'];
+const regDom=h=>{const l=h.split('.');if(l.length<3)return h;const k=l[l.length-1].length===2&&SL2.test(l[l.length-2])?3:2;return l.slice(-k).join('.')};
+const entropy=s=>{const c={};for(const x of s)c[x]=(c[x]||0)+1;return Object.values(c).reduce((a,n)=>a-n/s.length*Math.log2(n/s.length),0)};
+const toHost=v=>{try{return new URL(/^https?:/i.test(v)?v:'http://'+v).hostname.replace(/\.$/,'')}catch{return''}};
+const domInfo=v=>{const h=toHost(v)||v.toLowerCase(),r=[],f=[];if(!h)return{h:v,r,f};
+ const vis=h.split('.').map(puny).join('.'),reg=regDom(h),tld=h.split('.').pop(),n=reg.split('.')[0];
+ r.push(['Dominio registrable',reg]);if(h!==reg)r.push(['Subdominio',h.slice(0,-reg.length-1)]);r.push(['Terminación','.'+puny(tld)]);
+ if(vis!==h){r.push(['Se escribe (punycode)',h]);r.push(['Se ve como',vis]);f.push('Lleva letras que no son del alfabeto inglés. Puede ser legítimo, pero también es la forma de imitar otra web cambiando una letra.')}
+ const hs=HOSTS.find(x=>h===x||h.endsWith('.'+x));if(hs)f.push('Está alojado en '+hs+', donde cualquiera puede abrir una web o un túnel gratis. La reputación del servicio no dice nada de esta página.');
+ if(SHORT.includes(reg)||SHORT.includes(h))f.push('Es un acortador. El destino real no se ve, despliégalo en urlscan.io antes de seguir.');
+ if(TLDX.includes(tld))f.push('La terminación .'+tld+' aparece con frecuencia en campañas de abuso. Por sí sola no prueba nada.');
+ if(!hs&&n.length>=12&&!/^xn--/.test(n)&&(entropy(n)>3.6&&/\d/.test(n)&&/[a-z]/.test(n)||/[bcdfghjklmnpqrstvwxz]{6}/.test(n)))f.push('El nombre parece generado al azar. Es típico de los dominios que crea el malware (DGA), aunque también de servicios en la nube.');
+ if(h.split('.').length>5)f.push('Tiene muchos subdominios seguidos. Se usa para que el nombre conocido quede a la izquierda y el dominio de verdad pase desapercibido.');
+ if((n.replace(/^xn--/,'').match(/-/g)||[]).length>=3)f.push('Lleva varios guiones, algo habitual en webs que imitan a una marca.');
+ return{h,r,f}};
+const tryDec=s=>{try{return decodeURIComponent(s)}catch{return s}};
+const b64=s=>{s=s.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');if(!s||!/^[A-Za-z0-9+\/]+=*$/.test(s)||s.replace(/=+$/,'').length%4===1)return null;try{return Uint8Array.from(atob(s.replace(/=+$/,'')),c=>c.charCodeAt(0))}catch{return null}};
+const printable=s=>s.length>0&&!/[\u0000-\u0008\u000e-\u001f\ufffd]/.test(s);
+const nested=u=>{const o=[];for(const [k,x] of u.searchParams){let t=x;for(let i=0;i<2&&!/^https?:\/\//i.test(t);i++){const d=tryDec(t);if(d!==t){t=d;continue}const b=t.length>11&&b64(t);if(b){const y=new TextDecoder().decode(b);if(printable(y))t=y}break}
+  if(/^https?:\/\/[^\s]+$/i.test(t))o.push([k,t])}return o};
+const urlInfo=v=>{let u;try{u=new URL(/^https?:/i.test(v)?v:'http://'+v)}catch{return null}
+ const h=u.hostname.replace(/^\[|\]$/g,''),isIp=ip4ok(h)||ip6ok(h),d=isIp?{r:[],f:[]}:domInfo(h),f=[],r=[];
+ if(/^https?:/i.test(v))r.push(['Protocolo',u.protocol.replace(':','')]);r.push(['Servidor',h]);if(u.port)r.push(['Puerto',u.port]);if(u.pathname!=='/')r.push(['Ruta',tryDec(u.pathname)]);
+ r.push(...d.r.filter(x=>x[0]!=='Terminación'));
+ for(const [k,x] of [...u.searchParams].slice(0,12))r.push(['Parámetro '+k,x]);
+ if(isIp){f.push('Apunta a una dirección IP en vez de a un nombre. Las empresas casi nunca lo hacen.');const raw=(v.match(/^https?:\/\/(?:[^\/@]*@)?([^\/:?#]+)/i)||[])[1];if(raw&&ip4ok(h)&&raw!==h)f.push('La IP venía escrita de forma rara ('+raw+') para disimular. En realidad es '+h+'.')}
+ if(u.username)f.push('Lleva una @ en la dirección. Lo de antes de la @ es un señuelo, el servidor real es '+h+'.');
+ if(/^http:/i.test(v))f.push('Va por http, sin cifrar.');
+ if(u.port&&!/^(?:80|443)$/.test(u.port))f.push('Usa el puerto '+u.port+', que no es el normal de una web.');
+ if(/\.(?:exe|scr|msi|bat|cmd|ps1|vbs|js|jse|hta|lnk|iso|img|vhdx?|apk|jar|dll|docm|xlsm|zip|rar|7z|dmg|pkg|sh)$/i.test(u.pathname))f.push('Descarga un archivo de un tipo que puede ejecutarse o llevar algo dentro ('+u.pathname.split('.').pop().toLowerCase()+').');
+ const all=tryDec(u.pathname+u.search+u.hash);if(/[\w.+-]+@[\w-]+\.[\w.]+/.test(all))f.push('Lleva una dirección de correo dentro. Suele ser la de la víctima, para rellenarle el formulario falso. Quítala antes de compartir el enlace.');
+ const ns=nested(u);let sl='';
+ if(/\.safelinks\.protection\.outlook\.com$/i.test(h)&&ns[0]){sl=ns[0][1];f.push('Es un enlace envuelto por Microsoft Safe Links. El destino real está abajo.')}
+ else if(ns.length)f.push('Lleva otro enlace dentro. Puede ser una redirección, investiga también el de destino.');
+ return{h,isIp,r,f:[...f,...d.f],ns:ns.map(x=>x[1]),sl}};
+const HK={'d41d8cd98f00b204e9800998ecf8427e':'un archivo vacío','da39a3ee5e6b4b0d3255bfef95601890afd80709':'un archivo vacío','e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855':'un archivo vacío','44d88612fea8a8f36de82e1278abb02f':'EICAR, el archivo de prueba de los antivirus','3395856ce81f2b7382dee72602f798b642f14140':'EICAR, el archivo de prueba de los antivirus','275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f':'EICAR, el archivo de prueba de los antivirus'};
+const HT={32:'MD5',40:'SHA-1',64:'SHA-256',128:'SHA-512'};
+/* Extrae indicadores de un texto cualquiera */
+const FILEX=/\.(?:pdf|docx?|docm|xlsx?|xlsm|pptx?|rtf|txt|csv|log|json|xml|ya?ml|html?|php|aspx?|jsp|js|css|png|jpe?g|gif|svg|webp|ico|exe|dll|sys|bat|cmd|ps1|vbs|hta|lnk|iso|img|msi|tmp|dat|bin|ini|cfg|conf|bak|tar|gz|rar|7z|apk|jar|eml|msg|local|internal|lan|zip)$/i;
+const extract=txt=>{const t=refang(txt.slice(0,5e5)),o={url:[],dom:[],ip:[],ip6:[],mail:[],hash:[],cve:[],ttp:[]};const S=Object.fromEntries(Object.keys(o).map(k=>[k,new Set()]));
+ const put=(k,v)=>{const q=k==='url'?v:v.toLowerCase();if(!S[k].has(q)){S[k].add(q);o[k].push(k==='cve'||k==='ttp'?v.toUpperCase():q)}};
+ let r=t.replace(/https?:\/\/[^\s<>"'`{}|\\^\u201c\u201d\u00bb]+/gi,m=>{let u=m.replace(/[.,;:!?*\]]+$/,'');while(/\)$/.test(u)&&(u.match(/\(/g)||[]).length<(u.match(/\)/g)||[]).length)u=u.slice(0,-1);const h=toHost(u);if(h){put('url',u);const b=h.replace(/^\[|\]$/g,'');if(ip4ok(b))put('ip',b);else if(ip6ok(b))put('ip6',b);else if(kind(b)==='dom')put('dom',b)}return' '});
+ r=r.replace(/(?<![a-z0-9._%+-])[a-z0-9._%+-]{1,64}@(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}\b/gi,m=>{put('mail',m);put('dom',m.split('@')[1]);return' '});
+ for(const m of r.matchAll(/\bCVE-\d{4}-\d{4,}\b/gi))put('cve',m[0]);
+ for(const m of r.matchAll(/\bT1\d{3}(?:\.\d{3})?\b/g))put('ttp',m[0]);
+ for(const m of r.matchAll(/(?<![a-f0-9])(?:[a-f0-9]{128}|[a-f0-9]{64}|[a-f0-9]{40}|[a-f0-9]{32})(?![a-f0-9])/gi))put('hash',m[0]);
+ for(const m of r.matchAll(/(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])/gi))if(ip6ok(m[0])&&/[0-9a-f]{3,}/i.test(m[0])&&!/^\d\d:\d\d:\d\d$/.test(m[0]))put('ip6',m[0]);
+ r=r.replace(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d]|\.\d)/g,m=>{if(ip4ok(m))put('ip',m);return' '});
+ for(const m of r.matchAll(/(?<![\w@.\-\/\\])(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9])?\.){1,10}(?:xn--[a-z0-9-]{1,59}|[a-z]{2,24})\b(?![\w\\(-]|\.[a-z])/gi))if(!FILEX.test(m[0])&&!/[a-záéíóúñ]\.[A-Z][a-z]/.test(m[0]))put('dom',m[0]);
+ return o};
+const isPriv=(k,v)=>k==='ip'?!!ipNet(v):k==='ip6'?!!ip6Net(v):false;
+const flat=o=>Object.entries(o).flatMap(([k,a])=>a.map(v=>[k,v]));
+const csv=o=>'\ufeff'+['tipo,indicador,desactivado',...flat(o).map(([k,v])=>[k==='hash'?HT[v.length]:k,/^[=+\-@\t]/.test(v)?"'"+v:v,['url','dom','ip','mail'].includes(k)?defang(v):v].map(x=>'"'+x.replace(/"/g,'""')+'"').join(','))].join('\r\n');
+const stix=(o,uuid,now)=>{const q=v=>"'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'",P={url:v=>`[url:value = ${q(v)}]`,dom:v=>`[domain-name:value = ${q(v)}]`,ip:v=>`[ipv4-addr:value = ${q(v)}]`,ip6:v=>`[ipv6-addr:value = ${q(v)}]`,mail:v=>`[email-addr:value = ${q(v)}]`,hash:v=>`[file:hashes.${HT[v.length]==='MD5'?'MD5':`'${HT[v.length]}'`} = ${q(v)}]`};
+ return JSON.stringify({type:'bundle',id:'bundle--'+uuid(),objects:flat(o).map(([k,v])=>P[k]?{type:'indicator',spec_version:'2.1',id:'indicator--'+uuid(),created:now,modified:now,name:v,pattern:P[k](v),pattern_type:'stix',valid_from:now}:k==='cve'?{type:'vulnerability',spec_version:'2.1',id:'vulnerability--'+uuid(),created:now,modified:now,name:v,external_references:[{source_name:'cve',external_id:v}]}:null).filter(Boolean)},null,2)};
+/* Cabeceras de correo */
+const word=s=>s.replace(/\?=\s+=\?/g,'?==?').replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi,(m,c,e,x)=>{try{const b=/b/i.test(e)?b64(x):Uint8Array.from(x.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(y,h)=>String.fromCharCode(parseInt(h,16))),z=>z.charCodeAt(0));return new TextDecoder(c.split('*')[0]).decode(b)}catch{return m}});
+const addr=s=>{const m=(s||'').match(/<([^<>\s]+@[^<>\s]+)>/)||(s||'').match(/([^\s<>"',;]+@[^\s<>"',;]+)/);return m?m[1].toLowerCase():''};
+const headers=raw=>{const H=[];for(const l of raw.replace(/\r\n?/g,'\n').replace(/^\n+/,'').split('\n')){if(!l.trim()){if(H.length>2)break;continue}if(/^[ \t]/.test(l)&&H.length)H[H.length-1][1]+=' '+l.trim();else{const m=/^([!-9;-~]+):\s?(.*)$/.exec(l);if(m)H.push([m[1],m[2].trim()])}}
+ const g=n=>(H.find(h=>h[0].toLowerCase()===n)||[])[1]||'',all=n=>H.filter(h=>h[0].toLowerCase()===n).map(h=>h[1]);
+ if(!all('received').length&&!g('from'))return null;
+ const from=word(g('from')),fa=addr(from),fd=fa.split('@')[1]||'',rp=addr(g('return-path')),rt=addr(word(g('reply-to'))),mid=(g('message-id').match(/@([^>\s]+)/)||[])[1]||'';
+ const ar=all('authentication-results')[0]||all('arc-authentication-results')[0]||'',au={};for(const k of ['spf','dkim','dmarc']){const x=[...ar.matchAll(new RegExp('\\b'+k+'=(\\w+)','gi'))].map(m=>m[1].toLowerCase());au[k]=x.includes('pass')?'pass':x[0]||''}
+ if(!au.spf){const m=/^(\w+)/.exec(all('received-spf')[0]||'');if(m)au.spf=m[1].toLowerCase()}
+ const hops=all('received').reverse().map(x=>{const d=new Date((x.split(';').pop()||'').replace(/\([^)]*\)/g,'').trim()),a=(x.match(/\bfrom\s+(\S+)/i)||[])[1]||'',b=(x.match(/\bby\s+(\S+)/i)||[])[1]||'',ips=[...x.split(/\bby\s/i)[0].matchAll(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g)].map(m=>m[0]).filter(ip4ok);return{a:a.replace(/;$/,''),b:b.replace(/;$/,''),ip:ips.find(i=>!ipNet(i))||ips[0]||'',t:isNaN(d)?null:d}});
+ let prev=null;for(const h of hops){h.d=h.t&&prev?Math.round((h.t-prev)/1000):null;if(h.t)prev=h.t}
+ const f=[],same=(a,b)=>regDom(a)===regDom(b),name=from.replace(/<[^>]*>/,'').replace(/"/g,'').trim(),na=addr(name);
+ if(na&&na!==fa)f.push(['r','El nombre visible enseña otra dirección, '+na+', pero escribe '+fa+'.']);
+ if(au.dmarc==='fail')f.push(['r','DMARC falla. El dominio '+fd+' no respalda este correo.']);
+ if(/fail/.test(au.spf))f.push([au.spf==='fail'?'r':'a','SPF da '+au.spf+'. El servidor que lo envió no está autorizado por el dominio del remitente técnico.']);
+ if(au.dkim==='fail')f.push(['r','DKIM falla. La firma no es válida o el mensaje se cambió por el camino.']);
+ if(!ar)f.push(['a','No hay resultado de autenticación. Puede que falten cabeceras, copia el original completo.']);
+ else if(!au.dmarc||au.dmarc==='none')f.push(['a','El dominio del remitente no tiene DMARC o no se comprobó, así que es más fácil suplantarlo.']);
+ if(rt&&fd&&!same(rt.split('@')[1]||'',fd))f.push(['a','Las respuestas irían a otro dominio, '+rt+'. Es muy típico del fraude del CEO, aunque también lo usan los boletines.']);
+ if(rp&&fd&&!same(rp.split('@')[1]||'',fd))f.push(['n','El remitente técnico es de otro dominio, '+rp.split('@')[1]+'. Es normal en envíos masivos, raro en un correo personal.']);
+ if(mid&&fd&&!same(mid,fd))f.push(['n','El Message-ID lo generó '+mid+', no '+fd+'. Orienta sobre qué servicio lo envió.']);
+ if(hops.some(h=>h.d>3600))f.push(['a','Hay un salto de más de una hora entre servidores. Puede ser una cola o una hora falsa.']);
+ if(hops.some(h=>h.d<-120))f.push(['a','Las horas van hacia atrás en algún salto. O un reloj va mal o hay una cabecera Received inventada.']);
+ const good=au.dmarc==='pass'&&!f.some(x=>x[0]==='r');
+ return{r:[['De',from],['Responder a',word(g('reply-to'))],['Remitente técnico',rp],['Para',word(g('to'))],['Asunto',word(g('subject'))],['Fecha',g('date')],['Message-ID',g('message-id')],['Programa de envío',g('x-mailer')||g('user-agent')],['IP de origen declarada',(g('x-originating-ip').match(/[\d.]{7,}/)||[])[0]||'']].filter(x=>x[1]),au,hops,f,good,fa,fd,ip:(hops.find(h=>h.ip&&!ipNet(h.ip))||{}).ip||''}};
+/* Decodificador */
+const decode=s=>{const v=s.trim(),o=[];if(!v)return o;const add=(n,x)=>{if(x&&x!==v&&printable(x)&&!o.some(y=>y[1]===x))o.push([n,x])};
+ const pe=(v.match(/-e(?:nc(?:odedcommand)?|c)?\s+['"]?([A-Za-z0-9+\/=]{16,})/i)||[])[1];const c=pe||v;
+ if(/%[0-9a-f]{2}/i.test(v))add('URL',tryDec(v.replace(/\+/g,' ')));
+ const hx=v.replace(/\\x|0x|[\s,:]/gi,'');if(hx.length>=4&&hx.length%2===0&&/^[0-9a-f]+$/i.test(hx))add('Hexadecimal',new TextDecoder().decode(Uint8Array.from(hx.match(/../g),h=>parseInt(h,16))));
+ const b=c.replace(/\s/g,'').length>=4&&b64(c);if(b){let z=0;for(let i=1;i<b.length;i+=2)if(!b[i])z++;if(b.length%2===0&&z>b.length/4)add(pe?'PowerShell codificado (Base64 UTF-16)':'Base64 UTF-16',new TextDecoder('utf-16le').decode(b));else add('Base64',new TextDecoder().decode(b))}
+ if(/&(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot);/i.test(v))add('Entidades HTML',v.replace(/&#x([0-9a-f]+);/gi,(m,h)=>{try{return String.fromCodePoint(parseInt(h,16))}catch{return m}}).replace(/&#(\d+);/g,(m,d)=>{try{return String.fromCodePoint(+d)}catch{return m}}).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+ if(/hxxp|\[\.\]|\(\.\)|\[:\]|\[@\]/i.test(v))add('Reactivado',refang(v));
+ if(!o.length&&/[a-z]{3}/i.test(v))add('ROT13',v.replace(/[a-z]/gi,ch=>String.fromCharCode((ch<='Z'?90:122)>=(ch=ch.charCodeAt(0)+13)?ch:ch-26)));
+ return o};
+/* MD5, porque el navegador no lo trae y muchas listas todavía lo usan */
+const md5=b=>{const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*2**32)|0),R=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21],n=b.length,L=((n+8>>>6)+1)*64,tail=new Uint8Array(L-(n>>>6)*64);tail.set(b.subarray((n>>>6)*64));tail[n%64]=128;const dv=new DataView(tail.buffer);dv.setUint32(tail.length-8,(n*8)>>>0,true);dv.setUint32(tail.length-4,Math.floor(n/2**29),true);
+ let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;const M=new Int32Array(16);
+ const blk=(d,o)=>{for(let i=0;i<16;i++)M[i]=d[o+i*4]|d[o+i*4+1]<<8|d[o+i*4+2]<<16|d[o+i*4+3]<<24;let A=a0,B=b0,C=c0,D=d0;for(let i=0;i<64;i++){let F,g;if(i<16){F=B&C|~B&D;g=i}else if(i<32){F=D&B|~D&C;g=5*i+1&15}else if(i<48){F=B^C^D;g=3*i+5&15}else{F=C^(B|~D);g=7*i&15}F=F+A+K[i]+M[g]|0;A=D;D=C;C=B;const r=R[(i>>4)*4+(i&3)];B=B+(F<<r|F>>>32-r)|0}a0=a0+A|0;b0=b0+B|0;c0=c0+C|0;d0=d0+D|0};
+ for(let i=0;i+64<=n;i+=64)blk(b,i);for(let i=0;i<tail.length;i+=64)blk(tail,i);
+ return[a0,b0,c0,d0].map(x=>[0,8,16,24].map(s=>(x>>>s&255).toString(16).padStart(2,'0')).join('')).join('')};
+const magic=b=>{const h=[...b.subarray(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('');const T=[['4d5a','Programa de Windows (EXE o DLL)',1],['7f454c46','Programa de Linux (ELF)',1],['25504446','PDF'],['504b0304','ZIP, o documento de Office, APK o JAR'],['d0cf11e0a1b11ae1','Documento antiguo de Office o instalador MSI'],['526172211a07','RAR'],['377abcaf271c','7-Zip'],['1f8b','GZIP'],['89504e47','Imagen PNG'],['ffd8ff','Imagen JPEG'],['47494638','Imagen GIF'],['4c00000001140200','Acceso directo de Windows (LNK)',1],['cafebabe','Clase de Java o programa de macOS',1],['cffaedfe','Programa de macOS',1],['7b5c727466','Documento RTF']];return T.find(x=>h.startsWith(x[0]))||null};
+/*END*/
+const $=id=>document.getElementById(id),E=encodeURIComponent;
+/* nombre, dirección, para qué sirve, acceso (0 libre, 1 limitado, 2 pide cuenta), etiqueta de acceso */
+const S=[
+ ['ip','IP, dominios y red','Quién está detrás de una dirección, qué tiene abierto y si tiene mala fama.',[
+  ['VirusTotal','https://www.virustotal.com','IPs, dominios, enlaces y archivos contra más de 70 motores. El primer sitio donde mirar.',0],
+  ['AbuseIPDB','https://www.abuseipdb.com','Denuncias de otros administradores sobre una IP, con fecha y motivo.',0],
+  ['Cisco Talos','https://talosintelligence.com/reputation_center','Reputación de IPs y dominios según Cisco, y categoría de la web.',0],
+  ['Spamhaus','https://check.spamhaus.org','La lista de bloqueo más usada en correo. Admite IP, dominio, ASN, correo y hash.',0],
+  ['GreyNoise','https://viz.greynoise.io','Separa el ruido de internet, bots y escáneres, de lo que va dirigido a ti.',1],
+  ['Shodan','https://www.shodan.io','Puertos, servicios y certificados que una IP enseña a internet.',1,'Ver una IP es libre'],
+  ['Censys','https://platform.censys.io','Parecido a Shodan, muy bueno con certificados. Sin cuenta deja muy pocas búsquedas al día.',1],
+  ['crt.sh','https://crt.sh','Certificados emitidos para un dominio. Descubre subdominios. A menudo va lento o se cae.',0],
+  ['ICANN Lookup','https://lookup.icann.org/es','Registro del dominio, cuándo se creó y con quién. Un dominio de hace días es mala señal.',0],
+  ['bgp.tools','https://bgp.tools','A qué red y operador pertenece una IP.',0],
+  ['DNSDumpster','https://dnsdumpster.com','Mapa de los servidores y subdominios de un dominio.',1],
+  ['MXToolbox','https://mxtoolbox.com/SuperTool.aspx','Registros MX, SPF, DKIM y DMARC de un dominio, y listas negras.',0]]],
+ ['url','Enlaces y phishing','Para saber qué hace una web sin abrirla tú.',[
+  ['urlscan.io','https://urlscan.io','Visita la web por ti, hace captura y enseña a qué servidores llama. Los escaneos públicos los ve cualquiera.',0],
+  ['URLhaus','https://urlhaus.abuse.ch','Enlaces que reparten malware, de abuse.ch.',0],
+  ['Google Safe Browsing','https://transparencyreport.google.com/safe-browsing/search','Lo que usa Chrome para avisarte de una web peligrosa.',0],
+  ['PhishTank','https://phishtank.org','Repositorio colaborativo de phishing. Lleva años casi parado.',1,'Poco actualizado'],
+  ['dnstwist','https://dnstwist.it','Busca dominios registrados que se parecen al tuyo. Sirve para vigilar una marca.',0],
+  ['Wayback Machine','https://web.archive.org','Cómo era una web en otras fechas.',0]]],
+ ['mal','Malware','Sandboxes y repositorios de muestras. Busca por hash antes de subir nada.',[
+  ['ANY.RUN','https://app.any.run','Sandbox interactiva, ves el malware ejecutarse en directo. La versión gratis deja todo público.',2],
+  ['Hybrid Analysis','https://www.hybrid-analysis.com','Informes detallados de archivos y enlaces, de CrowdStrike.',1,'Subir pide cuenta'],
+  ['Triage','https://tria.ge','Sandbox de Recorded Future con informes públicos que se buscan por hash o por familia.',2],
+  ['Joe Sandbox','https://www.joesandbox.com','Informes muy detallados, también de Android y macOS.',2],
+  ['MalwareBazaar','https://bazaar.abuse.ch','Muestras de malware con su familia y sus indicadores.',0],
+  ['YARAify','https://yaraify.abuse.ch','Pasa un archivo por un gran repositorio de reglas YARA.',0],
+  ['Malpedia','https://malpedia.caad.fkie.fraunhofer.de','Enciclopedia de familias de malware y de los grupos que las usan, del instituto Fraunhofer.',0],
+  ['CyberChef','https://gchq.github.io/CyberChef/','La navaja suiza para decodificar, descifrar y transformar datos. Del GCHQ británico, funciona en tu navegador.',0]]],
+ ['vul','Vulnerabilidades','Si un fallo es grave, si es probable que lo ataquen y si ya lo están aprovechando.',[
+  ['INCIBE-CERT','https://www.incibe.es/incibe-cert/alerta-temprana/avisos','Avisos de seguridad en español, con lo que hay que hacer en cada caso.',0],
+  ['CCN-CERT','https://www.ccn-cert.cni.es','El CERT del Centro Criptológico Nacional. Guías CCN-STIC para asegurar equipos.',0],
+  ['NVD','https://nvd.nist.gov','Ficha técnica de cada CVE con su nota de gravedad CVSS.',0],
+  ['CVE.org','https://www.cve.org','El registro oficial de cada CVE.',0],
+  ['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog','El catálogo original de fallos que ya se explotan. Lo tienes también aquí arriba.',0],
+  ['EPSS','https://www.first.org/epss/','Probabilidad de que un fallo se explote en los próximos 30 días, de FIRST.',0],
+  ['OSV','https://osv.dev','Fallos en librerías de código abierto, con las versiones afectadas.',0],
+  ['Exploit-DB','https://www.exploit-db.com','Exploits y pruebas de concepto publicadas. Solo para tu laboratorio.',0]]],
+ ['ti','Inteligencia de amenazas','Para cruzar un indicador con campañas, grupos y técnicas conocidas.',[
+  ['MITRE ATT&CK','https://attack.mitre.org','El mapa de tácticas y técnicas de los atacantes. El idioma común del sector.',0],
+  ['AlienVault OTX','https://otx.alienvault.com','Pulsos de campañas con sus hashes, dominios e IPs.',1,'Mejor con cuenta'],
+  ['ThreatFox','https://threatfox.abuse.ch','Indicadores de malware al día, de abuse.ch. Puede pedirte que confirmes que eres humano.',0],
+  ['abuse.ch Hunting','https://hunting.abuse.ch','Una sola búsqueda para URLhaus, MalwareBazaar, ThreatFox y YARAify.',0],
+  ['Pulsedive','https://pulsedive.com','Contexto y riesgo de un indicador, con sus relaciones.',1],
+  ['Ransomware.live','https://www.ransomware.live','Qué grupos de ransomware están activos y a quién dicen haber atacado.',0],
+  ['IBM X-Force Exchange','https://exchange.xforce.ibmcloud.com','Inteligencia de amenazas de IBM.',2]]],
+ ['pas','Contraseñas y filtraciones','Si una contraseña es fuerte y si ya se ha filtrado. No escribas contraseñas en el buscador de esta página.',[
+  ['Have I Been Pwned','https://haveibeenpwned.com','En qué filtraciones ha salido una dirección de correo.',0],
+  ['Pwned Passwords','https://haveibeenpwned.com/Passwords','Si una contraseña ya se ha filtrado. Solo manda los 5 primeros caracteres de su huella SHA-1.',0],
+  ['Password Strength Testing Tool','https://bitwarden.com/password-strength/','Cuánto tardarían en romper una contraseña. Es de Bitwarden. Prueba una parecida, no la tuya.',0]]]
+];
+const ACC=['Sin cuenta','Con límites','Pide cuenta'];
+const vt='https://www.virustotal.com/gui/',tf=v=>'https://threatfox.abuse.ch/browse.php?search=ioc%3A'+E(v),talos=v=>'https://talosintelligence.com/reputation_center/lookup?search='+E(v),pd=v=>'https://pulsedive.com/indicator/?ioc='+E(btoa(unescape(E(v)))),gsb=v=>'https://transparencyreport.google.com/safe-browsing/search?url='+E(v),mx=(a,v)=>'https://mxtoolbox.com/SuperTool.aspx?action='+a+'%3a'+E(v)+'&run=toolpage';
+const domL=v=>[['Reputación',[['VirusTotal',vt+'domain/'+E(v)],['Cisco Talos',talos(v)],['Spamhaus','https://check.spamhaus.org/results/?query='+E(v)],['Google Safe Browsing',gsb(v)],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['ThreatFox',tf(v)],['AlienVault OTX','https://otx.alienvault.com/indicator/domain/'+E(v)],['Pulsedive',pd(v)]]],
+ ['Infraestructura',[['urlscan.io','https://urlscan.io/search/#page.domain%3A'+E(v)],['crt.sh','https://crt.sh/?q='+E(regDom(v)),'certificados'],['Shodan','https://www.shodan.io/domain/'+E(regDom(v)),'DNS'],['MXToolbox',mx('mx',regDom(v)),'correo'],['DMARC',mx('dmarc',regDom(v)),'MXToolbox'],['Wayback Machine','https://web.archive.org/web/*/'+E(v),'historial']]]];
+const ipL=(v,six)=>[['Reputación',[['VirusTotal',vt+'ip-address/'+E(v)],['AbuseIPDB','https://www.abuseipdb.com/check/'+E(v)],['Cisco Talos',talos(v)],['Spamhaus','https://check.spamhaus.org/results/?query='+E(v)],...(six?[]:[['GreyNoise','https://viz.greynoise.io/ip/'+v]]),['ThreatFox',tf(v)],['AlienVault OTX','https://otx.alienvault.com/indicator/'+(six?'IPv6':'ip')+'/'+E(v)],['Pulsedive',pd(v)]]],
+ ['Infraestructura',[['Shodan','https://www.shodan.io/host/'+E(v),'puertos'],['Censys','https://platform.censys.io/hosts/'+E(v),'pocas búsquedas'],['bgp.tools','https://bgp.tools/prefix/'+E(v),'red y operador'],['urlscan.io','https://urlscan.io/search/#ip%3A'+E('"'+v+'"'),'webs vistas']]]];
+const L={ip:v=>ipL(v),ip6:v=>ipL(v,1),dom:domL,
+ mail:v=>domL(v.split('@')[1]),
+ url:(v,i)=>[['El enlace completo',[['VirusTotal',vt+'search/'+E(E(v))],['URLhaus','https://urlhaus.abuse.ch/browse.php?search='+E(v)],['Google Safe Browsing',gsb(v)],['urlscan.io','https://urlscan.io/search/#page.domain%3A'+E(i.h),'por dominio'],['Wayback Machine','https://web.archive.org/web/*/'+v.replace(/[#?].*$/,''),'historial']]],...(i.isIp?ipL(i.h,!ip4ok(i.h)):domL(i.h)).map(([t,x])=>[t+' del servidor',x])],
+ hash:v=>{const n=v.length;return n===128?[['Buscar',[['VirusTotal',vt+'search/'+v]]]]:[['Reputación y muestras',[['VirusTotal',vt+'file/'+v],['MalwareBazaar','https://bazaar.abuse.ch/browse.php?search='+(n===32?'md5':n===40?'sha1':'sha256')+'%3A'+v],['ThreatFox',tf(v)],['AlienVault OTX','https://otx.alienvault.com/indicator/file/'+v]]],['Informes de sandbox',[['Hybrid Analysis','https://www.hybrid-analysis.com/search?query='+v],['Triage','https://tria.ge/s?q='+v,'pide cuenta']]]]},
+ cve:v=>[['Ficha y gravedad',[['INCIBE-CERT','https://www.incibe.es/incibe-cert/alerta-temprana/vulnerabilidades/'+v.toLowerCase(),'en español'],['NVD','https://nvd.nist.gov/vuln/detail/'+v,'nota CVSS'],['CVE.org','https://www.cve.org/CVERecord?id='+v],['OSV','https://osv.dev/vulnerability/'+v,'versiones']]],['Explotación',[['EPSS','https://api.first.org/data/v1/epss?cve='+v,'dato en bruto'],['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext='+v],['Exploit-DB','https://www.exploit-db.com/search?cve='+v.slice(4)],['GitHub','https://github.com/advisories?query='+v,'avisos'],['AlienVault OTX','https://otx.alienvault.com/indicator/cve/'+v]]]],
+ asn:v=>{const n=v.slice(2);return[['Red',[['bgp.tools','https://bgp.tools/as/'+n],['Hurricane Electric','https://bgp.he.net/AS'+n],['Shodan','https://www.shodan.io/search?query=asn%3AAS'+n,'pide cuenta'],['Spamhaus','https://check.spamhaus.org/results/?query=AS'+n],['urlscan.io','https://urlscan.io/search/#asn%3AAS'+n]]]]},
+ ttp:v=>[['Ficha',[['MITRE ATT&CK','https://attack.mitre.org/techniques/'+v.replace('.','/')+'/']]]]};
+/* Copiar con aviso */
+let toastT;const toast=t=>{const x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('on'),1900)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado')};
+const save=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+/* Catálogo KEV */
+let KEV=null,KM=null,kevSt='';
+const date=s=>s.split('-').reverse().join('/');
+const loadKev=()=>{if(kevSt)return;kevSt='…';fetch('kev.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KEV=d;KM=new Map(d.v.map(x=>[x[0],x]));kevSt='ok';kevDraw();run()}).catch(()=>{kevSt='no';$('kSt').textContent='No se ha podido cargar el catálogo. Recarga la página o míralo en la web de CISA.';run()})};
+const vp=x=>x[2].toLowerCase().startsWith(x[1].toLowerCase())?x[2]:x[1]+' '+x[2];
+let kN=12;
+const kevDraw=()=>{if(!KEV)return;const q=$('kq').value.trim().toLowerCase().split(/\s+/).filter(Boolean),rn=$('kr').checked;
+ const last=KEV.v[0][4],lim=new Date(last);lim.setDate(lim.getDate()-30);const l30=lim.toISOString().slice(0,10);
+ $('kStats').innerHTML=[[KEV.v.length.toLocaleString('es-ES'),'fallos en el catálogo'],[KEV.v.filter(x=>x[4]>l30).length,'añadidos en los últimos 30 días del catálogo'],[KEV.v.filter(x=>x[6]).length,'usados en ransomware']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+ const R=KEV.v.filter(x=>(!rn||x[6])&&q.every(w=>(x[0]+' '+x[1]+' '+x[2]+' '+x[3]).toLowerCase().includes(w)));
+ $('kSt').textContent=(q.length||rn?R.length.toLocaleString('es-ES')+(R.length===1?' resultado. ':' resultados. '):'Los más recientes primero. ')+'Catálogo de CISA del '+KEV.version.split('.').reverse().join('/')+'.';
+ $('kList').innerHTML=R.slice(0,kN).map(x=>`<li><button type="button" class="ioc" data-go="${esc(x[0])}">${esc(x[0])}</button><div><b>${esc(vp(x))}</b>${x[6]?'<em>Ransomware</em>':''}<p lang="en">${esc(x[3])}</p></div><time datetime="${esc(x[4])}">${esc(date(x[4]))}</time></li>`).join('')||'<li class="none">Nada con esa búsqueda. Que no esté aquí no quiere decir que no sea grave, solo que CISA no ha confirmado que se explote.</li>';
+ $('kMore').hidden=R.length<=kN};
+/* Investigar */
+const q=$('q'),rows=a=>'<dl>'+a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
+const notes=a=>a.length?'<ul class="notes">'+a.map(x=>typeof x==='string'?['a',x]:x).map(([l,t])=>`<li class="${l}">${esc(t)}</li>`).join('')+'</ul>':'';
+const goBtn=v=>`<button type="button" class="ioc" data-go="${esc(v)}">${esc(defang(v))}</button>`;
+const STEPS={ip:['Mira la reputación en VirusTotal y AbuseIPDB, y fíjate en la fecha de las denuncias.','Comprueba en GreyNoise si solo es un escáner que molesta a todo internet.','Busca de quién es la red. Si es de una nube o un CDN, bloquear la IP puede cortar webs legítimas.'],dom:['Mira cuándo se registró en ICANN Lookup. Pocos días de vida es mala señal.','Busca capturas en urlscan.io antes de abrir nada.','Saca sus certificados en crt.sh para encontrar dominios hermanos.'],url:['Busca el enlace y el dominio por separado, el enlace puede ser nuevo y el dominio no.','Si lo escaneas en urlscan.io, quita antes los datos personales y márcalo como no público.','Apunta la cadena completa de redirecciones, no solo el primer enlace.'],hash:['Si VirusTotal no lo conoce, no quiere decir que sea limpio. Puede ser nuevo.','Fíjate en la familia que dan los motores, no solo en cuántos lo marcan.','Con la familia, busca sus técnicas en Malpedia y MITRE ATT&CK.'],cve:['Primero mira si se está explotando, después la nota CVSS.','Comprueba que tu versión está afectada de verdad.','Si no puedes parchear ya, busca la mitigación del fabricante.'],mail:['Pide el original del correo y pega sus cabeceras más abajo. El remitente se puede falsificar.','Investiga el dominio, no solo la dirección.']};STEPS.ip6=STEPS.ip;
 const run=()=>{
- const v=clean(q.value),t=kind(v);
- smp.hidden=q.value.trim()!=='8.8.8.8';
- if(!v){k.textContent='';g.innerHTML='';try{localStorage.removeItem('panel-q')}catch{}return}
- if(!t){k.textContent='No reconozco qué es. Prueba con una IP, un dominio, un enlace, un hash MD5, SHA1 o SHA256, o un CVE.';g.innerHTML='';return}
- const show=t=='url'||v!==q.value.trim()?` como <b>${e(v)}</b>`:'';
- k.innerHTML=`Parece <b>${N[t]}</b>${show}. Ábrelo en:`;
- g.innerHTML=L[t](v).map(([n,u,s])=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(n)}${s?`<span>${e(s)}</span>`:''}</a>`).join('');
+ const raw=q.value.trim(),o=$('res');let v=refang(raw).replace(/^[<"'(]+|[>"')]+$/g,'');
+ $('multi').hidden=true;$('smp').hidden=raw!=='8.8.8.8';
+ if(!v){o.innerHTML='';try{localStorage.removeItem('panel-q')}catch{}return}
+ if(/\s/.test(v)){const n=flat(extract(raw)).length;if(n>1){$('multi').hidden=false;$('multiT').textContent='Has pegado varios indicadores a la vez, he encontrado '+n+'.';o.innerHTML='';return}if(n===1)v=flat(extract(raw))[0][1]}
+ const t=kind(v);
+ if(!t){o.innerHTML='<p class="empty">No reconozco qué es. Prueba con una IP, un dominio, un enlace, un correo, un hash, un CVE, un ASN como AS15169 o una técnica como T1566.</p>';return}
+ if(t==='cve'||t==='ttp'||t==='asn')v=v.toUpperCase();else if(t!=='url')v=v.toLowerCase();
+ let r=[],f=[],ex='',i=null,skip='';
+ if(t==='ip'){const p=ipNet(v);r=[['Ámbito',p||'Pública'],['Nombre inverso',v.split('.').reverse().join('.')+'.in-addr.arpa'],['Red /24',v.replace(/\d+$/,'0')+'/24'],['En decimal',String(n4(v))]];if(p)skip=p}
+ if(t==='ip6'){const p=ip6Net(v);r=[['Ámbito',p||'Pública'],['Completa',ex6(v).join(':')],['Red /64',ex6(v).slice(0,4).map(x=>x.replace(/^0+(?=.)/,'')).join(':')+'::/64']];if(p)skip=p}
+ if(t==='dom'){i=domInfo(v);r=i.r;f=i.f;v=i.h}
+ if(t==='mail'){const d=v.split('@')[1];i=domInfo(d);r=[['Usuario',v.split('@')[0]],['Dominio',d],...i.r.filter(x=>x[0]!=='Dominio registrable'||x[1]!==d)];f=[...i.f];if(/^(?:gmail|googlemail|hotmail|outlook|live|icloud|yahoo|proton(?:mail)?|gmx|aol)\./.test(d))f.unshift('Es una cuenta de correo gratuita. Investigar el dominio no aporta nada, mira las cabeceras del mensaje.')}
+ if(t==='url'){i=urlInfo(v);if(!i){o.innerHTML='<p class="empty">Parece un enlace, pero está mal escrito.</p>';return}r=i.r;f=i.f;if(i.ns.length)ex='<div class="dest"><b>Destino que lleva dentro</b>'+i.ns.map(goBtn).join('')+'</div>';const p=i.isIp&&(ip4ok(i.h)?ipNet(i.h):ip6Net(i.h));if(p)skip=p}
+ if(t==='hash'){r=[['Algoritmo',HT[v.length]],['Longitud',v.length*4+' bits']];if(HK[v])f.push(['n','Es el hash de '+HK[v]+'.']);if(v.length<64)f.push(['n',HT[v.length]+' se puede falsificar. Para un informe o un bloqueo usa mejor el SHA-256.'])}
+ if(t==='cve'){r=[['Año del identificador',v.slice(4,8)]];if(KM){const k=KM.get(v);if(k){r.push(['Fabricante y producto',vp(k)],['Fallo',k[3]],['Entró en KEV',date(k[4])],['Plazo que puso CISA',date(k[5])],['Usado en ransomware',k[6]?'Sí, confirmado':'No consta']);f.push(['r','Se está explotando de verdad, está en el catálogo KEV de CISA.'+(k[6]?' Y se ha usado en ataques de ransomware.':'')+' Parchéalo antes que nada.'])}else f.push(['n','No está en el catálogo KEV del '+KEV.version.split('.').reverse().join('/')+'. No consta explotación confirmada por CISA, pero mira también EPSS y la nota CVSS.'])}else f.push(['n',kevSt==='no'?'No se ha podido consultar el catálogo KEV.':'Consultando el catálogo KEV…'])}
+ if(t==='asn')r=[['Número',v.slice(2)]];
+ if(t==='ttp')r=[['Técnica',v.slice(0,5)],...(v[5]?[['Subtécnica',v.slice(6)]]:[])];
+ const same=['hash','cve','ttp','asn','ip6'].includes(t);
+ const links=skip?`<p class="empty">Es una dirección especial (${esc(skip)}). No es de internet, así que buscarla fuera no sirve. Investígala en tu propia red, en los registros del router, del DHCP o del cortafuegos.</p>`:L[t](v,i).map(([n,a])=>`<h4>${esc(n)}</h4><div class="go">${a.map(([m,u,s])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(m)}${s?`<span>${esc(s)}</span>`:''}</a>`).join('')}</div>`).join('');
+ o.innerHTML=`<div class="rh"><div><span class="ty">${NAMES[t]}</span><p class="val">${esc(same?v:defang(v))}</p></div><div class="cp">${same?`<button type="button" class="sm" data-cp="${esc(v)}">Copiar</button>`:`<button type="button" class="sm" data-cp="${esc(defang(v))}">Copiar desactivado</button><button type="button" class="sm" data-cp="${esc(v)}">Copiar original</button>`}</div></div><div class="rb"><div>${rows(r)}${notes(f)}${ex}${STEPS[t]&&!skip?'<h4>Por dónde seguir</h4><ol class="st">'+STEPS[t].map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':''}</div><div>${links}</div></div>`;
  try{localStorage.setItem('panel-q',q.value)}catch{}
+ if(t==='cve')loadKev();
 };
+const go=v=>{q.value=v;run();$('investigar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go],[data-cp]');if(!b)return;if(b.dataset.go)go(b.dataset.go);else copy(b.dataset.cp)});
+$('f').addEventListener('submit',ev=>{ev.preventDefault();run()});q.addEventListener('input',run);
+$('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
+$('multiB').addEventListener('click',()=>{$('xt').value=q.value;tab('x');xRun();$('mesa').scrollIntoView()});
+/* Mesa de trabajo */
+const TB=['x','h','a','d'],tab=k=>TB.forEach(t=>{const on=t===k;$('t-'+t).setAttribute('aria-selected',on);$('t-'+t).tabIndex=on?0:-1;$('p-'+t).hidden=!on});
+TB.forEach((t,i)=>{$('t-'+t).addEventListener('click',()=>tab(t));$('t-'+t).addEventListener('keydown',ev=>{const d=ev.key==='ArrowRight'?1:ev.key==='ArrowLeft'?-1:0;if(d){const n=TB[(i+d+TB.length)%TB.length];tab(n);$('t-'+n).focus()}})});
+const KN={url:'Enlaces',dom:'Dominios',ip:'IPv4',ip6:'IPv6',mail:'Correos',hash:'Hashes',cve:'Vulnerabilidades',ttp:'Técnicas ATT&CK'};let X=null;
+const xRun=()=>{const t=$('xt').value;if(!t.trim()){$('xr').innerHTML='';X=null;return}
+ X=extract(t);if($('xp').checked){X.ip=X.ip.filter(v=>!isPriv('ip',v));X.ip6=X.ip6.filter(v=>!isPriv('ip6',v))}
+ const a=flat(X);if(!a.length){$('xr').innerHTML='<p class="empty">No he encontrado ningún indicador en ese texto.</p>';return}
+ $('xr').innerHTML=`<div class="bar"><b>${a.length} ${a.length===1?'indicador':'indicadores'}</b><button type="button" class="sm" id="xc">Copiar lista</button><button type="button" class="sm" id="xs">Descargar CSV</button><button type="button" class="sm" id="xj">Descargar STIX 2.1</button></div>`+Object.entries(X).filter(([,l])=>l.length).map(([k,l])=>`<h4>${KN[k]} (${l.length})</h4><ul class="iocs">${l.slice(0,200).map(v=>`<li><button type="button" class="ioc" data-go="${esc(v)}">${esc(['url','dom','ip','mail'].includes(k)?defang(v):v)}</button></li>`).join('')}</ul>${l.length>200?`<p class="mut">Y ${l.length-200} más, que van en la descarga.</p>`:''}`).join('')+'<p class="mut">Revisa la lista antes de bloquear nada. En cualquier correo o informe hay también dominios legítimos.</p>';
+ $('xc').onclick=()=>copy(a.map(([k,v])=>['url','dom','ip','mail'].includes(k)?defang(v):v).join('\n'));
+ $('xs').onclick=()=>save('indicadores.csv',csv(X),'text/csv');
+ $('xj').onclick=()=>save('indicadores-stix.json',stix(X,()=>crypto.randomUUID(),new Date().toISOString()),'application/json')};
+$('xt').addEventListener('input',xRun);$('xp').addEventListener('change',xRun);
+const AU={pass:['ok','Correcto'],fail:['r','Falla'],softfail:['a','Dudoso'],none:['a','No hay'],neutral:['a','Neutro'],'':['a','Sin datos']};
+const dur=s=>s===null?'':s<0?s+' s':s<60?'+'+s+' s':s<3600?'+'+Math.round(s/60)+' min':'+'+(s/3600).toFixed(1).replace('.',',')+' h';
+$('ht').addEventListener('input',()=>{const t=$('ht').value;if(!t.trim()){$('hr').innerHTML='';return}const h=headers(t);
+ if(!h){$('hr').innerHTML='<p class="empty">Esto no parecen las cabeceras de un correo. En Gmail están en Mostrar original, en Proton Mail en Ver cabeceras.</p>';return}
+ $('hr').innerHTML='<div class="auth">'+['spf','dkim','dmarc'].map(k=>{const x=AU[h.au[k]]||['a',h.au[k]];return`<div class="${x[0]}"><span>${k.toUpperCase()}</span><b>${esc(x[1])}</b></div>`}).join('')+'</div>'+notes(h.f)+(h.good?`<p class="mut">La autenticación cuadra, el correo sale de verdad de ${esc(h.fd)}. Eso no significa que sea bueno, un timador también puede autenticar su propio dominio o usar una cuenta robada.</p>`:'')+rows(h.r)+(h.hops.length?'<h4>Recorrido, del origen a tu buzón</h4><div class="tw"><table><thead><tr><th>Desde</th><th>Recibido por</th><th>IP</th><th>Tardó</th></tr></thead><tbody>'+h.hops.map(p=>`<tr><td>${esc(p.a||'No consta')}</td><td>${esc(p.b||'No consta')}</td><td>${p.ip?`<button type="button" class="ioc" data-go="${esc(p.ip)}">${esc(defang(p.ip))}</button>`:''}</td><td>${dur(p.d)}</td></tr>`).join('')+'</tbody></table></div><p class="mut">Solo son de fiar los saltos que añadió tu propio proveedor, los últimos de la lista. Los anteriores los pudo inventar quien envió el correo.</p>':'')+(h.fd?`<p>Investigar el dominio del remitente ${goBtn(h.fd)}</p>`:'')});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const fRun=async fl=>{if(!fl)return;const o=$('ar');if(fl.size>157286400){o.innerHTML='<p class="empty">Pesa más de 150 MB, es demasiado para el navegador. En Windows usa PowerShell con Get-FileHash.</p>';return}
+ o.innerHTML='<p class="mut">Calculando…</p>';await new Promise(r=>setTimeout(r,30));
+ try{const b=new Uint8Array(await fl.arrayBuffer()),[s1,s2,s5]=await Promise.all(['SHA-1','SHA-256','SHA-512'].map(a=>crypto.subtle.digest(a,b))),m=magic(b);let en=0;if(b.length){const c=new Float64Array(256);for(let i=0;i<b.length;i++)c[b[i]]++;for(const n of c)if(n)en-=n/b.length*Math.log2(n/b.length)}
+  const f=[],ext=(fl.name.match(/\.([a-z0-9]{1,8})$/i)||[])[1]||'';
+  if(m&&m[2]&&!/^(?:exe|dll|scr|sys|com|cpl|ocx|msi|so|elf|bin|run|o|class|dylib|lnk)$/i.test(ext)&&ext)f.push(['r','Por dentro es un '+m[1]+', pero el nombre termina en .'+ext+'. Es un disfraz. No lo abras.']);else if(m&&m[2])f.push(['a','Es un programa. No lo ejecutes si no sabes de dónde viene.']);
+  if(/\.(?:pdf|docx?|xlsx?|jpe?g|png|txt)\.[a-z0-9]{2,4}$/i.test(fl.name))f.push(['r','Lleva doble extensión, un truco para que un programa parezca un documento.']);
+  if(/[\u202a-\u202e\u2066-\u2069]/.test(fl.name))f.push(['r','El nombre lleva caracteres invisibles que dan la vuelta a las letras.']);
+  if(m&&/Windows/.test(m[1])&&en>7.2)f.push(['a','El contenido está muy comprimido o cifrado (entropía '+en.toFixed(2).replace('.',',')+' de 8). Es habitual en malware empaquetado, y también en instaladores.']);
+  const hs=[['MD5',md5(b)],['SHA-1',hex(s1)],['SHA-256',hex(s2)],['SHA-512',hex(s5)]];
+  if(HK[hs[2][1]])f.push(['n','Es '+HK[hs[2][1]]+'.']);
+  o.innerHTML=rows([['Nombre',fl.name],['Tamaño',fl.size.toLocaleString('es-ES')+' bytes'],['Tipo real',m?m[1]:'No lo reconozco por sus primeros bytes']])+notes(f)+'<div class="hashes">'+hs.map(([n,x])=>`<div><span>${n}</span><code>${x}</code><button type="button" class="sm" data-cp="${x}">Copiar</button></div>`).join('')+`</div><button type="button" class="pri" data-go="${hs[2][1]}">Investigar el SHA-256</button>`}catch{o.innerHTML='<p class="empty">No se ha podido leer el archivo.</p>'}};
+$('af').addEventListener('change',ev=>{fRun(ev.target.files[0]);ev.target.value=''});
+const dz=$('dz');for(const e of ['dragover','dragenter'])dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('on')});for(const e of ['dragleave','drop'])dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('on')});dz.addEventListener('drop',ev=>fRun(ev.dataTransfer.files[0]));
+for(const e of ['dragover','drop'])addEventListener(e,ev=>ev.preventDefault());
+$('dt').addEventListener('input',()=>{const t=$('dt').value;if(!t.trim()){$('dr').innerHTML='';return}const a=decode(t);$('dr').innerHTML=a.map(([n,x])=>`<h4>${esc(n)}</h4><pre>${esc(x.slice(0,2e4))}</pre>`).join('')+(a.length?'<button type="button" class="sm" id="dx">Extraer indicadores del resultado</button>':'<p class="empty">No reconozco la codificación. Para casos difíciles usa CyberChef.</p>');if(a.length)$('dx').onclick=()=>{$('xt').value=a[0][1];tab('x');xRun()}});
+/* KEV */
+$('kq').addEventListener('input',()=>{kN=12;kevDraw()});$('kr').addEventListener('change',()=>{kN=12;kevDraw()});$('kMore').addEventListener('click',()=>{kN+=24;kevDraw()});
+/* Directorio */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const dir=()=>{const w=norm($('wq').value).split(/\s+/).filter(Boolean),fr=$('wf').checked;let n=0;
+ $('cats').innerHTML=S.map(([id,t,d,a])=>{const l=a.filter(([m,u,x,c])=>(!fr||c===0)&&w.every(z=>norm(m+' '+u+' '+x+' '+t).includes(z)));n+=l.length;return l.length?`<section id="${id}"><div><h3>${t}</h3><p>${d}</p></div><ul>${l.map(([m,u,x,c,k])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(m)}</a><p>${x}</p><span class="ac c${c}">${k||ACC[c]}</span></li>`).join('')}</ul></section>`:''}).join('')||'<p class="empty">Ninguna herramienta con esa búsqueda.</p>';
+ $('wn').textContent=n+(n===1?' herramienta':' herramientas')};
+$('wq').addEventListener('input',dir);$('wf').addEventListener('change',dir);dir();
 try{const s=localStorage.getItem('panel-q');if(s)q.value=s}catch{}
-document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
-q.addEventListener('input',run);
-document.getElementById('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
-run();
+tab('x');run();
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();loadKev()}},{rootMargin:'900px'});io.observe($('kev'))}else loadKev();
 }
 </script>
 </body>
